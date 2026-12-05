@@ -48,6 +48,15 @@ AutoHide = true                                 # 最近使用したアプリを
 StandardHideWidgets = true                      # ウィジェット表示 > デスクトップにをオフ
 StageManagerHideWidgets = true                  # ウィジェット表示 > ステージマネージャにをオフ
 
+# Rex（ターミナルマルチプレクサ。20-packages.toml の rex-app）のフォント。
+# 名前は Rex の設定画面で選んだときに保存される値（ファミリー名）。35 は半角と全角の幅が 3:5 の版、LG は合字ありの版。
+# サイズは plist では float なので、15 でなく 15.0 と書く（int で書くと型が変わる）。
+# 下の post-defaults では Rex を再起動しない（chezmoi apply を Rex の中で実行していると止まるため）ので、
+# 変えたら Rex を開き直すと反映される。
+[bootstrap.macos.defaults."com.superlogical.rex"]
+"Workspace.terminalFontName" = "UDEV Gothic 35NFLG"
+"Workspace.terminalFontPointSize" = 15.0
+
 # スクリーンショットの保存先（location）はデスクトップでなく ~/Pictures/Screenshots にする。
 # 値には絶対パスが要るが、~ は展開されず、mise のテンプレート（{{ env.HOME }}）もここでは展開されない
 # （mise 2026.11.4 で確認）。そこで下の post-defaults でフォルダを作るときに $HOME を使って書く。
