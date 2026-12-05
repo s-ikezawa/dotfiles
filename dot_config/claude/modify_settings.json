@@ -24,4 +24,95 @@ printf '%s\n' "$current" | /usr/bin/jq '
 
   # 入力欄に灰色で出る「次に打つプロンプト」の候補（プロンプトサジェスト）を出さない。
   | .promptSuggestionEnabled = false
+
+  # 秘密の情報が入るファイルを Claude に読ませない（permissions.deny）。どのモードでも効き、allow では打ち消せない。
+  # Read を禁止すると、そのファイルへの Edit・Write と、cat・head・tail・sed などのコマンドでの読み込みも止まる。
+  # ただし grep -r や、Python などのスクリプトがファイルを開くのは止まらないので、万全ではない。
+  # 書き方（このファイルは ~/.config/claude/settings.json に入る）:
+  #   ~/path   ホームから
+  #   path     今いるフォルダの下の、どの深さでも（.env なら、どのプロジェクトの .env も）
+  #   !path    前に書いた「path」形式のルールから除く（~/ で始まるルールからは除けない）
+  #   /path は「設定ファイルの場所から」の意味になる（絶対パスではない）ので使わない。
+  # Claude Code が足した deny は残し、無いものだけを後ろに足す。! のルールは前のルールにしか効かないので、
+  # unique で並べ替えずに順番を保つ。
+  | .permissions.deny = (
+      (.permissions.deny // []) as $current
+      | $current + ([
+          # プロジェクトの中の環境変数ファイル。見本（.env.example など）は読めるようにする
+          "Read(.env)",
+          "Read(.env.*)",
+          "Read(!.env.example)",
+          "Read(!.env.sample)",
+          "Read(!.env.template)",
+          "Read(.envrc)",
+          "Read(secrets/**)",
+          # 秘密鍵・証明書・Terraform の state（中に秘密の値がそのまま残る）
+          "Read(*.pem)",
+          "Read(*.key)",
+          "Read(*.p12)",
+          "Read(*.pfx)",
+          "Read(*.jks)",
+          "Read(*.keystore)",
+          "Read(*.tfstate)",
+          "Read(*.tfstate.backup)",
+          # SSH・GPG（SSH の鍵は 1Password にあるが、ほかの鍵が置かれても読ませない）
+          "Read(~/.ssh/**)",
+          "Read(~/.gnupg/**)",
+          # クラウド。AWS は config（プロファイル名）は読めるようにし、認証情報とそのキャッシュだけ止める
+          "Read(~/.aws/credentials)",
+          "Read(~/.aws/sso/cache/**)",
+          "Read(~/.aws/cli/cache/**)",
+          "Read(~/.azure/**)",
+          "Read(~/.config/gcloud/**)",
+          "Read(~/.kube/**)",
+          "Read(~/.terraform.d/credentials.tfrc.json)",
+          # git・GitHub のトークン
+          "Read(~/.git-credentials)",
+          "Read(~/.netrc)",
+          "Read(~/.config/gh/hosts.yml)",
+          # Docker（.zshenv で DOCKER_CONFIG を ~/.config/docker にしている。既定の場所も止める）
+          "Read(~/.config/docker/config.json)",
+          "Read(~/.docker/config.json)",
+          # パッケージの公開用トークン
+          "Read(~/.npmrc)",
+          "Read(~/.pypirc)",
+          "Read(~/.gem/credentials)",
+          "Read(~/.cargo/credentials)",
+          "Read(~/.cargo/credentials.toml)",
+          # データベースのパスワード
+          "Read(~/.pgpass)",
+          "Read(~/.my.cnf)",
+          # 1Password の CLI・macOS のキーチェーン
+          "Read(~/.config/op/**)",
+          "Read(~/Library/Keychains/**)",
+          # シェルと DB クライアントの履歴（打ったパスワードやトークンが残ることがある）。.zshenv で置き場所を変えている
+          "Read(~/.local/state/zsh/history)",
+          "Read(~/.local/state/psql_history)",
+          "Read(~/.local/state/mysql_history)",
+          "Read(~/.zsh_history)",
+          "Read(~/.bash_history)",
+          # Claude Code 自身のログイン情報（ふだんはキーチェーンにあり、ファイルは予備）
+          "Read(~/.config/claude/.credentials.json)",
+          "Read(~/.claude/.credentials.json)"
+        ] - $current)
+    )
+
+  # GitHub に出す操作（push と、PR を作る・変える操作）は、自動で許可するモードでも毎回確かめる（permissions.ask）。
+  # deny と同じく、Claude Code が足したものは残し、無いものだけを足す。PR を見るだけの操作（view・list・diff・checks）は聞かない。
+  # "Bash(git push *)" は引数付きの push に、"Bash(git push)" は引数なしの push に当たる。
+  | .permissions.ask = (
+      (.permissions.ask // []) as $current
+      | $current + ([
+          "Bash(git push)",
+          "Bash(git push *)",
+          "Bash(gh pr create *)",
+          "Bash(gh pr merge *)",
+          "Bash(gh pr close *)",
+          "Bash(gh pr reopen *)",
+          "Bash(gh pr edit *)",
+          "Bash(gh pr ready *)",
+          "Bash(gh pr comment *)",
+          "Bash(gh pr review *)"
+        ] - $current)
+    )
 '
