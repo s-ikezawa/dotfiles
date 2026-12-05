@@ -222,6 +222,13 @@ Rex（ターミナルマルチプレクサ）を tmux 風のキーで操作す�
 - [Key Sequences](https://www.superlogical.com/rex/docs/customize/key-sequences) — `ctrl+q>c` のようなプレフィックス
 - [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions) — アクションの一覧と既定のショートカット
 
+## Git の設定
+
+`~/.config/git/config` には ghq の設定（`ghq.root = ~/Projects`）だけを書く。ghq はリポジトリを
+`~/Projects/<ホスト>/<オーナー>/<リポジトリ>` に clone する（既定は `~/ghq`）。
+
+参考: [ghq](https://github.com/x-motemen/ghq#configuration) — `ghq.root`
+
 ## OS 専用のスクリプト
 
 特定の OS でだけ動かすスクリプトは、chezmoi 公式ドキュメントの方法に従い、

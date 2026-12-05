@@ -1,0 +1,3 @@
+# ghq で clone する場所。~/Projects/<ホスト>/<オーナー>/<リポジトリ> に揃える（既定は ~/ghq）。
+[ghq]
+	root = ~/Projects
