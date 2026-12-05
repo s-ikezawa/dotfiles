@@ -15,14 +15,14 @@
 # GNU 版のコマンド。macOS 標準の BSD 版はオプションや挙動が違い（sed -i、grep -P、find -printf など）、
 # Linux 向けに書かれた手順やスクリプトがそのままでは動かないため。
 # g 接頭辞なしの名前は <prefix>/opt/<formula>/libexec/gnubin に入る。
-"brew:coreutils" = { os = "macos" }   # ls・cp・date・readlink など
-"brew:gnu-sed" = { os = "macos" }     # sed
-"brew:grep" = { os = "macos" }        # grep・egrep・fgrep
-"brew:findutils" = { os = "macos" }   # find・xargs・locate
-"brew:gawk" = { os = "macos" }        # awk（gensub や -i inplace などが使える）
-"brew:gnu-tar" = { os = "macos" }     # tar（--transform や --exclude-vcs などが使える）
-"brew:diffutils" = { os = "macos" }   # diff・cmp（diff --color など。macOS の diff は版が古い）
-"brew:make" = { os = "macos" }        # make（macOS の make は 3.81 と古く、.ONESHELL などが使えない）
+"brew:coreutils" = { os = "macos" }  # ls・cp・date・readlink など
+"brew:gnu-sed" = { os = "macos" }    # sed
+"brew:grep" = { os = "macos" }       # grep・egrep・fgrep
+"brew:findutils" = { os = "macos" }  # find・xargs・locate
+"brew:gawk" = { os = "macos" }       # awk（gensub や -i inplace などが使える）
+"brew:gnu-tar" = { os = "macos" }    # tar（--transform や --exclude-vcs などが使える）
+"brew:diffutils" = { os = "macos" }  # diff・cmp（diff --color など。macOS の diff は版が古い）
+"brew:make" = { os = "macos" }       # make（macOS の make は 3.81 と古く、.ONESHELL などが使えない）
 
 # ---------------------------------------------------------------------------
 # 開発
@@ -30,9 +30,9 @@
 # Docker。macOS では Linux の VM の中で動かすので、VM を用意する Colima（`colima start` で起動する）と
 # docker の CLI を入れる。Docker Desktop・OrbStack と違い、業務で使っても有料のライセンスが要らない。
 "brew:colima" = { os = "macos" }
-"brew:docker" = { os = "macos" }          # CLI だけ（Docker Desktop ではない）
-"brew:docker-compose" = { os = "macos" }  # docker compose
-"brew:docker-buildx" = { os = "macos" }   # docker buildx（BuildKit でのビルド）
+"brew:docker" = { os = "macos" }                    # CLI だけ（Docker Desktop ではない）
+"brew:docker-compose" = { os = "macos" }            # docker compose
+"brew:docker-buildx" = { os = "macos" }             # docker buildx（BuildKit でのビルド）
 # docker login の認証情報を macOS のキーチェーンに預ける（docker-credential-osxkeychain）。
 # 無いと Docker の config.json に base64 で書かれる
 "brew:docker-credential-helper" = { os = "macos" }
@@ -75,4 +75,4 @@
 # ---------------------------------------------------------------------------
 # App Store（mas で入れる。数字は App Store のアプリの ID）
 # ---------------------------------------------------------------------------
-"mas:497799835" = { os = "macos" } # Xcode
+"mas:497799835" = { os = "macos" }  # Xcode

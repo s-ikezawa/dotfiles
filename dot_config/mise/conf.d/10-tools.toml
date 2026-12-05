@@ -47,3 +47,6 @@ shellcheck = "latest"
 
 # シェルスクリプトの書き方（インデントなど）を揃える（shfmt）
 shfmt = "latest"
+
+# TOML の書き方を揃え（整形）、間違い（構文・JSON Schema にない設定名・値の型）を見つける（tombi）
+tombi = "latest"

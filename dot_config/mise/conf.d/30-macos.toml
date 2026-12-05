@@ -6,25 +6,25 @@
 # `defaults -currentHost` と sudo が要るシステムドメインも非対応。
 
 [bootstrap.macos.defaults.NSGlobalDomain]
-KeyRepeat = 1                                   # キーリピートの間隔を最速に
-InitialKeyRepeat = 10                           # リピート開始までを最短に
-AppleKeyboardUIMode = 3                         # Tab で全てのコントロール間を移動
-AppleShowAllExtensions = true                   # すべての拡張子を表示
-NSAutomaticSpellingCorrectionEnabled = false    # 自動修正
-NSAutomaticCapitalizationEnabled = false        # 自動大文字
-NSAutomaticQuoteSubstitutionEnabled = false     # スマート引用符
-NSAutomaticDashSubstitutionEnabled = false      # スマートダッシュ
-NSAutomaticPeriodSubstitutionEnabled = false    # ピリオドの自動入力
+KeyRepeat = 1                                 # キーリピートの間隔を最速に
+InitialKeyRepeat = 10                         # リピート開始までを最短に
+AppleKeyboardUIMode = 3                       # Tab で全てのコントロール間を移動
+AppleShowAllExtensions = true                 # すべての拡張子を表示
+NSAutomaticSpellingCorrectionEnabled = false  # 自動修正
+NSAutomaticCapitalizationEnabled = false      # 自動大文字
+NSAutomaticQuoteSubstitutionEnabled = false   # スマート引用符
+NSAutomaticDashSubstitutionEnabled = false    # スマートダッシュ
+NSAutomaticPeriodSubstitutionEnabled = false  # ピリオドの自動入力
 
 [bootstrap.macos.defaults."com.apple.inputmethod.Kotoeri"]
-JIMPrefLiveConversionKey = false                # ライブ変換を無効化
+JIMPrefLiveConversionKey = false  # ライブ変換を無効化
 
 [bootstrap.macos.defaults."com.apple.finder"]
-AppleShowAllFiles = true                        # 隠しファイルを表示
-ShowPathbar = true                              # 下にパスバー（今いるフォルダまでの道筋）を出す
-ShowStatusBar = true                            # 下にステータスバー（項目数と空き容量）を出す
-NewWindowTarget = "PfHm"                        # 新しいウィンドウではホームを開く（既定は最近の項目）
-FXDefaultSearchScope = "SCcf"                   # 検索は Mac 全体でなく、今いるフォルダの中から探す
+AppleShowAllFiles = true       # 隠しファイルを表示
+ShowPathbar = true             # 下にパスバー（今いるフォルダまでの道筋）を出す
+ShowStatusBar = true           # 下にステータスバー（項目数と空き容量）を出す
+NewWindowTarget = "PfHm"       # 新しいウィンドウではホームを開く（既定は最近の項目）
+FXDefaultSearchScope = "SCcf"  # 検索は Mac 全体でなく、今いるフォルダの中から探す
 
 # ネットワークドライブと USB メモリには .DS_Store を作らない（ほかの人や Windows から見えて邪魔になるため）
 [bootstrap.macos.defaults."com.apple.desktopservices"]
@@ -32,21 +32,21 @@ DSDontWriteNetworkStores = true
 DSDontWriteUSBStores = true
 
 [bootstrap.macos.defaults."com.apple.dock"]
-tilesize = 16                                   # サイズを最小に
-magnification = false                           # 拡大をオフ
-orientation = "left"                            # 位置を左に
-minimize-to-application = true                  # ウインドウをアプリケーションアイコンにしまう
-autohide = true                                 # 自動で表示・非表示をオン
-show-recents = false                            # 最近使用したアプリを表示しない
+tilesize = 16                   # サイズを最小に
+magnification = false           # 拡大をオフ
+orientation = "left"            # 位置を左に
+minimize-to-application = true  # ウインドウをアプリケーションアイコンにしまう
+autohide = true                 # 自動で表示・非表示をオン
+show-recents = false            # 最近使用したアプリを表示しない
 
 [bootstrap.macos.defaults."com.apple.WindowManager"]
-StandardHideDesktopIcons = true                 # 項目を表示 > デスクトップをオフ
-HideDesktop = true                              # 項目を表示 > ステージマネージャ使用時にをオフ
-EnableStandardClickToShowDesktop = false        # 壁紙クリックでのデスクトップ表示を限定
-GloballyEnabled = false                         # ステージマネージャをオフ
-AutoHide = true                                 # 最近使用したアプリをステージマネージャに表示しない
-StandardHideWidgets = true                      # ウィジェット表示 > デスクトップにをオフ
-StageManagerHideWidgets = true                  # ウィジェット表示 > ステージマネージャにをオフ
+StandardHideDesktopIcons = true           # 項目を表示 > デスクトップをオフ
+HideDesktop = true                        # 項目を表示 > ステージマネージャ使用時にをオフ
+EnableStandardClickToShowDesktop = false  # 壁紙クリックでのデスクトップ表示を限定
+GloballyEnabled = false                   # ステージマネージャをオフ
+AutoHide = true                           # 最近使用したアプリをステージマネージャに表示しない
+StandardHideWidgets = true                # ウィジェット表示 > デスクトップにをオフ
+StageManagerHideWidgets = true            # ウィジェット表示 > ステージマネージャにをオフ
 
 # Rex（ターミナルマルチプレクサ。20-packages.toml の rex-app）のフォント。
 # 名前は Rex の設定画面で選んだときに保存される値（ファミリー名）。35 は半角と全角の幅が 3:5 の版、LG は合字ありの版。
@@ -64,7 +64,7 @@ StageManagerHideWidgets = true                  # ウィジェット表示 > ス
 # 値には絶対パスが要るが、~ は展開されず、mise のテンプレート（{{ env.HOME }}）もここでは展開されない
 # （mise 2026.11.4 で確認）。そこで下の post-defaults でフォルダを作るときに $HOME を使って書く。
 [bootstrap.macos.defaults."com.apple.screencapture"]
-disable-shadow = true                           # ウィンドウを撮ったときに周りの影を付けない
+disable-shadow = true  # ウィンドウを撮ったときに周りの影を付けない
 
 # macOS のスクリーンショットのショートカット（shift+cmd+3/4/5 と、ctrl を足したクリップボード版）を無効にし、
 # 同じキーを Snapzy（20-packages.toml）に渡す。キーボードショートカットは com.apple.symbolichotkeys の
