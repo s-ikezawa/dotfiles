@@ -1,0 +1,12 @@
+# ZDOTDIR ブートストラップ。zsh の設定ファイルは ~/.config/zsh にまとめる。
+#
+# zsh は ZDOTDIR 未設定のとき ~/.zshenv を読む。ここで ZDOTDIR を設定すると、
+# 以降の .zprofile / .zshrc / .zlogin は $ZDOTDIR から読まれる。
+# ただし .zshenv 自体はもう読み直されないため、本体を明示的に読み込む。
+#
+# /etc/zshenv で ZDOTDIR を設定している環境では、このファイルは読まれず、
+# zsh が $ZDOTDIR/.zshenv を直接読む（どちらでも同じ結果になる）。
+# /etc/zshenv に sudo で書く方式は、無人で実行できず、macOS のアップデートで
+# 消えることがあるため採用していない。
+export ZDOTDIR="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
+[ -f "$ZDOTDIR/.zshenv" ] && . "$ZDOTDIR/.zshenv"

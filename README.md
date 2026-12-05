@@ -7,3 +7,80 @@ chezmoi + homebrewで管理しているdotfiles
 ```bash
 bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/install.sh)"
 ```
+
+`install.sh` は Command Line Tools を入れたあと、`chezmoi init --apply s-ikezawa` を実行する。
+
+参考: [chezmoi のインストール方法](https://www.chezmoi.io/install/)、[chezmoi init](https://www.chezmoi.io/reference/commands/init/)
+
+## 適用される順番
+
+`chezmoi apply` は次の順に処理する。スクリプトは `.chezmoiscripts/` にあり、
+同じ段階の中ではファイル名の順（番号順）に実行される。
+
+| 順 | 段階 | スクリプト | 内容 | 対象 OS |
+| --- | --- | --- | --- | --- |
+| 1 | 配置前 | `run_once_before_01-homebrew.sh.tmpl` | [Homebrew](https://docs.brew.sh/Installation) をインストール | macOS |
+| 2 | 配置前 | `run_once_before_02-mise.sh.tmpl` | [mise](https://mise.jdx.dev/installing-mise.html) をインストール（`~/.local/bin/mise`） | 共通 |
+| 3 | 配置前 | `run_once_before_03-claude-code.sh.tmpl` | [Claude Code](https://code.claude.com/docs/en/setup) をインストール（設定の置き場所は `~/.config/claude`） | 共通 |
+| 4 | 配置 | — | dotfiles をホームディレクトリに配置 | |
+
+- `run_once_` は一度成功すると、スクリプトの中身が変わるまで再実行されない。
+- `run_onchange_` は中身（テンプレートを展開した結果）が変わったときに再実行される。
+- 共通の処理（ログ出力、`~/.local/bin` と Homebrew の PATH 設定、sudo の認証など）は
+  `.chezmoitemplates/lib.sh` にあり、各スクリプトの冒頭で `{{ template "lib.sh" }}` として展開する。
+
+参考（chezmoi 公式ドキュメント）:
+
+- [Use scripts to perform actions](https://www.chezmoi.io/user-guide/use-scripts-to-perform-actions/) — スクリプトの種類と実行順
+- [Target types: Scripts](https://www.chezmoi.io/reference/target-types/#scripts) — `run_once_` / `run_onchange_` / `before_` / `after_` の詳細
+- [.chezmoiscripts/](https://www.chezmoi.io/reference/special-directories/chezmoiscripts/) — ホームディレクトリに何も作らずにスクリプトを置く場所
+- [.chezmoitemplates/](https://www.chezmoi.io/reference/special-directories/chezmoitemplates/) — `{{ template "..." }}` で読み込む共通テンプレートの置き場所
+
+## zsh の設定ファイル
+
+zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.config/zsh`）。
+
+| ファイル | 内容 |
+| --- | --- |
+| `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`） |
+
+zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
+`/etc/zshenv` で `ZDOTDIR` を設定している Mac でも、していない Mac でも、
+最終的に `~/.config/zsh/.zshenv` が読まれるようにこの 2 段構えにしている。
+
+`CLAUDE_CONFIG_DIR` は Claude Code の設定・履歴などの置き場所（既定は `~/.claude` と `~/.claude.json`）を
+`~/.config/claude` に変える。`run_once_before_03-claude-code` でインストールするときも同じ値を指定しているので、
+変えるときは両方を揃える。
+
+参考:
+
+- [zsh: Startup/Shutdown Files](https://zsh.sourceforge.io/Doc/Release/Files.html) — `ZDOTDIR` と設定ファイルを読む順番
+- [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
+- [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明
+
+## OS 専用のスクリプト
+
+特定の OS でだけ動かすスクリプトは、chezmoi 公式ドキュメントの方法に従い、
+ファイル全体（シェバンの行も含む）をテンプレートの `if` で囲む。
+
+```bash
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+{{ template "lib.sh" }}
+
+# macOS だけで実行する処理
+{{ end -}}
+```
+
+他の OS ではテンプレートの展開結果が空になり、chezmoi は空のスクリプトを実行しない。
+シェバンを `if` の外に置くと、他の OS でもシェバンだけのスクリプトが実行されてしまうので注意する。
+条件の OS 名は `.chezmoi.os` の値（`darwin` / `linux` / `windows`）を使う。
+
+どの OS で実行されるかは、上の「適用される順番」の表の「対象 OS」の列にまとめる。
+
+参考（chezmoi 公式ドキュメント）:
+
+- [Use scripts to perform actions: Install packages with scripts](https://www.chezmoi.io/user-guide/use-scripts-to-perform-actions/#install-packages-with-scripts) — OS ごとにスクリプトの中身を変える例
+- [Manage machine-to-machine differences](https://www.chezmoi.io/user-guide/manage-machine-to-machine-differences/) — OS などマシンごとの違いの扱い方
+- [Template variables](https://www.chezmoi.io/reference/templates/variables/) — `.chezmoi.os` などテンプレートで使える変数
