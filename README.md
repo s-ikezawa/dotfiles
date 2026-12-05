@@ -77,8 +77,22 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
+| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、`mise activate`、補完） |
+
+zsh が作るファイルも XDG Base Directory に合わせて置く。
+
+| ファイル | 置き場所 | 既定の場所 |
+| --- | --- | --- |
+| 履歴 | `~/.local/state/zsh/history` | `~/.config/zsh/.zsh_history`（`/etc/zshrc` が設定） |
+| 補完の索引 | `~/.cache/zsh/zcompdump-<zsh のバージョン>` | `~/.config/zsh/.zcompdump` |
+| 補完候補のキャッシュ | `~/.cache/zsh/zcompcache` | `~/.config/zsh/.zcompcache` |
+
+Terminal.app のセッションの復元（`~/.config/zsh/.zsh_sessions`）は、置き場所を変えられないので
+`.zshenv` の `SHELL_SESSIONS_DISABLE=1` で無効にしている。`/etc/zshrc` から読まれるため `.zshrc` では間に合わない。
+
+macOS の `/bin/zsh` は Homebrew の補完（`/opt/homebrew/share/zsh/site-functions`）を読まないので、`.zshrc` で `fpath` に足している。
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
 `/etc/zshenv` で `ZDOTDIR` を設定している Mac でも、していない Mac でも、
@@ -109,6 +123,9 @@ macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に
 参考:
 
 - [zsh: Startup/Shutdown Files](https://zsh.sourceforge.io/Doc/Release/Files.html) — `ZDOTDIR` と設定ファイルを読む順番
+- [zsh: Options（History）](https://zsh.sourceforge.io/Doc/Release/Options.html#History) — 履歴のオプション
+- [zsh: Completion System（compinit）](https://zsh.sourceforge.io/Doc/Release/Completion-System.html#Use-of-compinit) — 補完の索引の置き場所（`-d`）
+- [mise activate](https://mise.jdx.dev/cli/activate.html)
 - [Homebrew: FAQ（keg-only）](https://docs.brew.sh/FAQ#what-does-keg-only-mean) — keg-only の formula が PATH に入らない理由
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
 - [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明

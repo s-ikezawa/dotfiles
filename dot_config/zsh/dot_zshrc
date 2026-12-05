@@ -1,0 +1,45 @@
+# 対話シェルでだけ読まれる設定。/etc/zshrc の後に読まれるので、そこで設定された値を上書きする。
+#
+#   /etc/zshenv → .zshenv → /etc/zprofile → .zprofile → /etc/zshrc → .zshrc
+
+# ---------------------------------------------------------------------------
+# 履歴
+# ---------------------------------------------------------------------------
+# /etc/zshrc が HISTFILE=$ZDOTDIR/.zsh_history・HISTSIZE=2000・SAVEHIST=1000 にしているので上書きする。
+# 履歴は設定ではなく状態なので XDG_STATE_HOME に置く。zsh はディレクトリを作らないので先に作る。
+HISTFILE="$XDG_STATE_HOME/zsh/history"
+[[ -d ${HISTFILE:h} ]] || mkdir -p -m 700 "${HISTFILE:h}"
+HISTSIZE=1000000   # メモリに読み込む件数
+SAVEHIST=1000000   # ファイルに残す件数
+
+setopt extended_history       # 実行した日時と所要時間も残す（history -i で見られる）
+setopt share_history          # 実行するたびに書き込み、ほかの起動中のシェルの履歴も読み込む
+setopt hist_ignore_all_dups   # 同じコマンドは古いほうを消して、新しいほうだけ残す
+setopt hist_save_no_dups      # ファイルに書くときも重複を残さない
+setopt hist_ignore_space      # 先頭が空白のコマンドは残さない（パスワードを含むコマンドなどに使う）
+setopt hist_reduce_blanks     # 余分な空白を詰めてから残す
+setopt hist_verify            # !! などの履歴展開は、すぐ実行せずに展開結果を入力行に出す
+
+# ---------------------------------------------------------------------------
+# mise
+# ---------------------------------------------------------------------------
+# .zshenv で PATH に入れた shims だけでもツールは動くが、activate すると cd したフォルダの
+# mise.toml の [env] が環境変数に入り、ツールもラッパーを挟まずに実行される。
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
+
+# ---------------------------------------------------------------------------
+# 補完
+# ---------------------------------------------------------------------------
+# macOS の /bin/zsh は Homebrew の formula が入れる補完（brew・gh・docker など）の場所を知らないので足す。
+[[ -n $HOMEBREW_PREFIX ]] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions"(N-/) $fpath)
+
+# 補完の索引（既定は $ZDOTDIR/.zcompdump）と、補完候補のキャッシュ（既定は $ZDOTDIR/.zcompcache）を
+# XDG_CACHE_HOME に置く。索引は zsh のバージョンごとに分け、更新後に古い索引を読まないようにする。
+() {
+  local dir="$XDG_CACHE_HOME/zsh"
+  [[ -d $dir ]] || mkdir -p "$dir"
+  zstyle ':completion:*' use-cache yes
+  zstyle ':completion:*' cache-path "$dir/zcompcache"
+  autoload -Uz compinit
+  compinit -d "$dir/zcompdump-$ZSH_VERSION"
+}
