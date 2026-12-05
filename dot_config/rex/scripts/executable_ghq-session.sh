@@ -27,6 +27,8 @@ fi
 
 # 失敗すると浮かぶペインがすぐ閉じてエラーが読めないので、キーを押すまで待つ。
 # Rex のアプリの Remote Control（Settings → General）がオフだと、ここで失敗する。
+# `do` は rex のサブコマンドで、シェルの do ではない
+# shellcheck disable=SC1010
 if ! rex -C "$client" do session.select session_id="$session_id"; then
   read -r -n 1 -s -p 'セッションに切り替えられませんでした。何かキーを押すと閉じます。'
 fi
