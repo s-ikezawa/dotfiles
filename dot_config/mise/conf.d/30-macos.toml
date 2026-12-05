@@ -56,6 +56,9 @@ StageManagerHideWidgets = true                  # ウィジェット表示 > ス
 [bootstrap.macos.defaults."com.superlogical.rex"]
 "Workspace.terminalFontName" = "UDEV Gothic 35NFLG"
 "Workspace.terminalFontPointSize" = 15.0
+# Remote Control（Settings → General）をオンにし、CLI（rex -C <client> do ...）からアプリのアクションを
+# 受け付ける。init.lua の ctrl+q g（ghq-session.sh）が、選んだセッションに切り替えるのに使う。
+"rex.client.remoteControl" = true
 
 # スクリーンショットの保存先（location）はデスクトップでなく ~/Pictures/Screenshots にする。
 # 値には絶対パスが要るが、~ は展開されず、mise のテンプレート（{{ env.HOME }}）もここでは展開されない

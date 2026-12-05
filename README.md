@@ -225,6 +225,12 @@ Rex（ターミナルマルチプレクサ）を tmux 風のキーで操作す�
 | `[` `]` | コピーモードに入る・貼り付け | コピーモードの中は Rex の既定（vi 風）のまま |
 | `s` `w` `$` `(` `)` | セッションを選ぶ・名前を変える・前へ・次へ | |
 | `:` `?` | コマンドパレット | |
+| `g` | ghq のリポジトリを fzf で選び、`owner/repo` という名前のセッションに移る（無ければそのリポジトリで作る） | tmux には無い（下記） |
+
+`g` は `init.lua` の `ghq_session` アクションで、浮かぶペインを開いて `~/.config/rex/scripts/ghq-session.sh` を動かす。
+Lua のアクションの中には端末が無く fzf を動かせないので、こうしている。esc で抜けると何もせずにペインを閉じる。
+選んだセッションへの切り替えは CLI（`rex -C <client> do session.select`）で行うので、Rex のアプリの
+Remote Control（Settings → General）をオンにしておく必要がある。`30-macos.toml` で `rex.client.remoteControl = true` にしている。
 
 参考（Rex 公式ドキュメント）:
 
@@ -232,6 +238,8 @@ Rex（ターミナルマルチプレクサ）を tmux 風のキーで操作す�
 - [Keyboard Shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts) — `rex.bind` とキーの書き方
 - [Key Sequences](https://www.superlogical.com/rex/docs/customize/key-sequences) — `ctrl+q>c` のようなプレフィックス
 - [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions) — アクションの一覧と既定のショートカット
+- [Actions](https://www.superlogical.com/rex/docs/customize/actions) — `rex.action` で自分のアクションを作る
+- [Lua API](https://www.superlogical.com/rex/docs/reference/lua) — `rex.session.new_layer`（浮かぶペイン）と `rex.layout.block`
 
 ## Git の設定
 

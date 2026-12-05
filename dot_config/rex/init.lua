@@ -105,6 +105,27 @@ bind("shift+4", "session.rename")        -- $
 bind("shift+9", "session.previous")      -- (
 bind("shift+0", "session.next")          -- )
 
+-- ghq のリポジトリを fzf で選び、owner/repo という名前のセッションに切り替える（無ければ作る）。
+-- アクションの中には端末が無く fzf を動かせないので、浮かぶペインを開いてその中でスクリプトを動かす。
+-- コマンドは zsh -c で動かし、~/.zshenv の PATH（mise の ghq・fzf）を通す。fzf が終わるとペインは閉じる。
+rex.action{
+  name = "ghq_session",
+  title = "Open ghq Repository Session",
+  run = function(ctx)
+    local script = os.getenv("HOME") .. "/.config/rex/scripts/ghq-session.sh"
+    local _, err = rex.session.new_layer{
+      bounds = { 0.1, 0.1, 0.8, 0.8 },
+      focus = true,
+      layout = rex.layout.block{
+        flavor = "com.superlogical.terminal.shell",
+        options = { command = { "/bin/zsh", "-c", 'exec "$0" "$1"', script, ctx.client_id } },
+      },
+    }
+    if err then error(err) end
+  end,
+}
+bind("g", "ghq_session")
+
 -- ---------------------------------------------------------------------------
 -- その他
 -- ---------------------------------------------------------------------------
