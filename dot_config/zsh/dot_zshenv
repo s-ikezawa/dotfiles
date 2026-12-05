@@ -10,6 +10,14 @@ export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 
 # ---------------------------------------------------------------------------
+# Terminal.app のセッションの復元
+# ---------------------------------------------------------------------------
+# Terminal.app で開いたシェルは、/etc/zshrc_Apple_Terminal がタブごとの履歴を $ZDOTDIR/.zsh_sessions に
+# 保存する。置き場所はそのファイルに直接書かれていて変えられないので、機能ごと無効にする。
+# /etc/zshrc（.zshrc より前）から読まれるため、.zshrc ではなくここで設定する。
+export SHELL_SESSIONS_DISABLE=1
+
+# ---------------------------------------------------------------------------
 # Claude Code
 # ---------------------------------------------------------------------------
 # 設定・履歴などの置き場所（既定は ~/.claude と ~/.claude.json）を XDG に寄せる。
