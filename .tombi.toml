@@ -1,0 +1,6 @@
+# tombi（TOML の整形と検査）の設定。chezmoi は . で始まるファイルをホームに配置しないので、このリポジトリだけに効く。
+# Claude Code のフック toml-hook.sh も、このファイルがあるときだけ整形する。
+
+[format.rules]
+# 行末のコメントを、テーブルの中で縦に揃える（既定では揃えず、値のすぐ後ろに置く）
+trailing-comment-alignment = true
