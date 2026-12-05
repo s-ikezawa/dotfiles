@@ -79,7 +79,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
 | `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
-| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完） |
+| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完、fzf） |
 
 zsh が作るファイルも XDG Base Directory に合わせて置く。
 
@@ -93,6 +93,15 @@ Terminal.app のセッションの復元（`~/.config/zsh/.zsh_sessions`）は�
 `.zshenv` の `SHELL_SESSIONS_DISABLE=1` で無効にしている。`/etc/zshrc` から読まれるため `.zshrc` では間に合わない。
 
 macOS の `/bin/zsh` は Homebrew の補完（`/opt/homebrew/share/zsh/site-functions`）を読まないので、`.zshrc` で `fpath` に足している。
+
+fzf は `.zshrc` で zsh 用のキーを読み込み、ファイル・フォルダの一覧は fd で出す。
+
+| キー・コマンド | 動作 |
+| --- | --- |
+| `ctrl+t` | ファイルを選んで入力行に入れる（fd） |
+| `ctrl+r` | 履歴を検索する |
+| `alt+c` | フォルダを選んで移動する（fd）。ターミナルで Option キーを Meta として送る設定が要る |
+| `rgf [検索語]` | ファイルの中身を rg で検索し、選んだ行を `$EDITOR`（未設定なら vim）で開く。入力を変えるたびに rg で検索し直す |
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
 `/etc/zshenv` で `ZDOTDIR` を設定している Mac でも、していない Mac でも、
@@ -126,6 +135,8 @@ macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に
 - [zsh: Options（History）](https://zsh.sourceforge.io/Doc/Release/Options.html#History) — 履歴のオプション
 - [zsh: Completion System（compinit）](https://zsh.sourceforge.io/Doc/Release/Completion-System.html#Use-of-compinit) — 補完の索引の置き場所（`-d`）
 - [mise activate](https://mise.jdx.dev/cli/activate.html)
+- [fzf: Setting up shell integration](https://github.com/junegunn/fzf#setting-up-shell-integration) — `fzf --zsh` と `FZF_CTRL_T_COMMAND` など
+- [fzf: Ripgrep integration](https://github.com/junegunn/fzf/blob/master/ADVANCED.md#ripgrep-integration) — `rgf` の元にした書き方
 - [Homebrew: FAQ（keg-only）](https://docs.brew.sh/FAQ#what-does-keg-only-mean) — keg-only の formula が PATH に入らない理由
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
 - [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明
@@ -214,6 +225,12 @@ Rex（ターミナルマルチプレクサ）を tmux 風のキーで操作す�
 | `[` `]` | コピーモードに入る・貼り付け | コピーモードの中は Rex の既定（vi 風）のまま |
 | `s` `w` `$` `(` `)` | セッションを選ぶ・名前を変える・前へ・次へ | |
 | `:` `?` | コマンドパレット | |
+| `g` | ghq のリポジトリを fzf で選び、`owner/repo` という名前のセッションに移る（無ければそのリポジトリで作る） | tmux には無い（下記） |
+
+`g` は `init.lua` の `ghq_session` アクションで、浮かぶペインを開いて `~/.config/rex/scripts/ghq-session.sh` を動かす。
+Lua のアクションの中には端末が無く fzf を動かせないので、こうしている。esc で抜けると何もせずにペインを閉じる。
+選んだセッションへの切り替えは CLI（`rex -C <client> do session.select`）で行うので、Rex のアプリの
+Remote Control（Settings → General）をオンにしておく必要がある。`30-macos.toml` で `rex.client.remoteControl = true` にしている。
 
 参考（Rex 公式ドキュメント）:
 
@@ -221,6 +238,15 @@ Rex（ターミナルマルチプレクサ）を tmux 風のキーで操作す�
 - [Keyboard Shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts) — `rex.bind` とキーの書き方
 - [Key Sequences](https://www.superlogical.com/rex/docs/customize/key-sequences) — `ctrl+q>c` のようなプレフィックス
 - [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions) — アクションの一覧と既定のショートカット
+- [Actions](https://www.superlogical.com/rex/docs/customize/actions) — `rex.action` で自分のアクションを作る
+- [Lua API](https://www.superlogical.com/rex/docs/reference/lua) — `rex.session.new_layer`（浮かぶペイン）と `rex.layout.block`
+
+## Git の設定
+
+`~/.config/git/config` には ghq の設定（`ghq.root = ~/Projects`）だけを書く。ghq はリポジトリを
+`~/Projects/<ホスト>/<オーナー>/<リポジトリ>` に clone する（既定は `~/ghq`）。
+
+参考: [ghq](https://github.com/x-motemen/ghq#configuration) — `ghq.root`
 
 ## OS 専用のスクリプト
 

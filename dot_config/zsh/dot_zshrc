@@ -51,3 +51,30 @@ setopt no_flow_control
   autoload -Uz compinit
   compinit -d "$dir/zcompdump-$ZSH_VERSION"
 }
+
+# ---------------------------------------------------------------------------
+# fzf
+# ---------------------------------------------------------------------------
+# ファイル・フォルダの一覧は fd で出す（既定の find より速く、.gitignore に書いたものを除く）。
+# 隠しファイルは出すが、.git の中は出さない。
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
+export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+
+# ctrl+t（ファイルを入力行に入れる）・ctrl+r（履歴を検索）・alt+c（フォルダへ移動）を使えるようにする
+(( $+commands[fzf] )) && source <(fzf --zsh)
+
+# ファイルの中身を rg で検索し、fzf で選んだ行をエディタで開く（rgf [最初の検索語]）。
+# 入力を変えるたびに rg で検索し直す（fzf で絞り込むのではなく、rg の正規表現で探す）。
+rgf() {
+  local rg='rg --line-number --no-heading --color=always --smart-case --hidden --glob "!.git"'
+  local selected
+  selected=$(fzf --ansi --disabled --query "$*" \
+    --bind "start,change:reload:$rg -- {q} || :" \
+    --delimiter : \
+    --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' \
+    --preview-window 'right,60%,+{2}/2') || return
+  # file:line:text の形で返るので、ファイルと行番号を取り出す
+  local file=${selected%%:*} rest=${selected#*:}
+  ${EDITOR:-vim} "+${rest%%:*}" "$file"
+}
