@@ -21,4 +21,7 @@ printf '%s\n' "$current" | /usr/bin/jq '
       command: "~/.config/claude/scripts/statusline.sh",
       refreshInterval: 60
     }
+
+  # 入力欄に灰色で出る「次に打つプロンプト」の候補（プロンプトサジェスト）を出さない。
+  | .promptSuggestionEnabled = false
 '

@@ -163,7 +163,7 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 | ファイル | 内容 |
 | --- | --- |
 | `~/.config/claude/CLAUDE.md` | すべてのプロジェクトで Claude Code に伝えること（GNU 版のコマンドを使う） |
-| `~/.config/claude/settings.json` | `modify_settings.json` で、表示方式（`tui`）とステータスライン（`statusLine`）だけをマージする。ほかのキーは Claude Code が書き換えるので管理しない |
+| `~/.config/claude/settings.json` | `modify_settings.json` で、表示方式（`tui`）、ステータスライン（`statusLine`）、プロンプトサジェストの無効化（`promptSuggestionEnabled`）だけをマージする。ほかのキーは Claude Code が書き換えるので管理しない |
 | `~/.config/claude/scripts/statusline.sh` | ステータスライン。コンテキスト・5 時間・7 日の使用率をバーで出し、5 時間・7 日はリセットまでの残り時間も出す |
 
 表示方式は classic（`"tui": "default"`）にする。fullscreen は代替画面に描くので、会話がターミナルの
@@ -175,6 +175,7 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 - [Claude Code: Fullscreen rendering](https://code.claude.com/docs/en/fullscreen) — fullscreen と classic の違い
 - [Claude Code settings: tui](https://code.claude.com/docs/en/settings-reference#tui)
 - [Claude Code: Status line](https://code.claude.com/docs/en/statusline) — ステータスラインに渡される JSON と `refreshInterval`
+- [Claude Code settings: promptSuggestionEnabled](https://code.claude.com/docs/en/settings-reference#promptsuggestionenabled)
 
 ## SSH の鍵（1Password）
 
