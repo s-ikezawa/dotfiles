@@ -1,0 +1,7 @@
+# 1Password の SSH エージェントが使う鍵（ssh は ~/.ssh/config の IdentityAgent でこのエージェントにつなぐ）。
+# このファイルが無いと Personal（Private / Employee）保管庫の鍵だけが使われるが、鍵は Main 保管庫に置いている。
+# このファイルを置くと、ここに書いたものだけが使われる（Personal も使うなら [[ssh-keys]] を足す）。
+# 鍵を足すときは、1Password で「SSH 鍵」のカテゴリーのアイテムとして作る（ドキュメントなどでは使われない）。
+
+[[ssh-keys]]
+vault = "Main"
