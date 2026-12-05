@@ -5,7 +5,7 @@
 
 # シェルコマンド
 
-- macOS でも、次のコマンドは GNU 版が BSD 版より優先される（PATH の先頭側に Homebrew の gnubin がある）。
+- 次のコマンドは Homebrew でインストールしてあるので GNU 版を使う。
   - coreutils: ls・cp・mv・rm・date・stat・readlink・sort・head・tail・wc など
   - gnu-sed: sed
   - gawk: awk
