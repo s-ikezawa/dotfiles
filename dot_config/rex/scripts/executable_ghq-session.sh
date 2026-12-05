@@ -16,11 +16,11 @@ repo=$(ghq list | fzf \
   --preview "bat --color=always --style=plain $root/{}/README.md 2>/dev/null || eza -la --color=always $root/{}" \
   --preview-window 'right,60%') || exit 0
 
-label=${repo#*/}   # github.com/owner/repo → owner/repo
+label=${repo#*/} # github.com/owner/repo → owner/repo
 dir="$root/$repo"
 
-session_id=$(rex session ls --json |
-  jq -r --arg label "$label" 'first(.sessions[] | select(.label == $label) | .session_id) // empty')
+session_id=$(rex session ls --json \
+  | jq -r --arg label "$label" 'first(.sessions[] | select(.label == $label) | .session_id) // empty')
 if [ -z "$session_id" ]; then
   session_id=$(rex new "$label" --cwd "$dir" --json | jq -r '.session_id')
 fi
