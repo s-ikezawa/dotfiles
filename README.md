@@ -206,15 +206,21 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 
 秘密の情報が入るファイルは `permissions.deny` で Claude Code に読ませない。どのモードでも効き、allow では打ち消せない。
 
-- 対象: プロジェクトの `.env`・`.env.*`（`.env.example` など見本は読める）・`.envrc`・`secrets/`・秘密鍵や証明書（`*.pem`・`*.key` など）・`*.tfstate`、
-  ホームの SSH・GPG・クラウド（AWS は `config` を除く）・git と GitHub のトークン・Docker・パッケージの公開用トークン・
-  DB のパスワード・1Password の CLI・キーチェーン・シェルと DB クライアントの履歴・Claude Code 自身のログイン情報
+- 対象（プロジェクト）: `.env`・`.env.*`（`.env.example` など見本は読める）・`.envrc`・`.dev.vars`・`secrets/`・mise の `*.local.toml`・
+  秘密鍵や証明書（`*.pem`・`*.key` など）・`*.tfstate`・サービスアカウントの鍵
+- 対象（ホーム）: SSH・GPG・クラウド（AWS は `config` を除く）・git と GitHub のトークン・Docker と Colima の鍵・パッケージの公開用トークン・
+  DB のパスワード・age の鍵（mise・sops）・1Password の CLI・キーチェーン・シェルと DB クライアントの履歴・
+  Claude Code 自身のログイン情報と `.claude.json`（MCP サーバーの API キーが入る）・プロンプトの履歴
+- 頭に何も付けないルール（`.env` など）は起動したフォルダの下にしか効かないので、見本の例外が要らないものは `//**/` 付きでも書き、
+  モノレポの上のフォルダやほかのリポジトリにあっても止める。`.env.*` は `!` で見本を除くために起動したフォルダの下だけに効く形にしている
+  （`!` は `~/`・`//` で始まるルールからは除けない）
 - Read を禁止すると、Edit・Write と、`cat`・`head`・`tail`・`sed` での読み込みも止まる。`grep -r` や、Python などのスクリプトが
   ファイルを開くのは止まらないので、万全ではない（止めるには sandbox が要るが、docker が使えなくなるので使っていない）
-- `/path` は絶対パスではなく「設定ファイルの場所から」の意味になる。ホームは `~/`、プロジェクトの中は先頭に何も付けずに書く
-- Claude Code が自分で足した deny は残し、`modify_settings.json` のものを後ろに足す。`!` の例外は前のルールにしか効かないので順番を保つ
+- `/path` は絶対パスではなく「設定ファイルの場所から」の意味になる。ホームは `~/`、どこでもは `//**/` で書く
+- Claude Code が自分で足したルールは残す。`modify_settings.json` のルールは一度取り除いてから決めた順番で後ろに付け直す
+  （`!` の例外は前のルールにしか効かないので、先に入っていた `!` が前に来ないようにする）
 
-GitHub に出す操作（`git push`、`gh pr create`・`merge`・`edit`・`comment` など）は `permissions.ask` で、自動で許可するモードでも毎回確かめる。
+GitHub に出す操作（`git push`・`git -C <dir> push`、`gh pr create`・`merge`・`edit`・`comment`・`update-branch` など）は `permissions.ask` で、自動で許可するモードでも毎回確かめる。
 PR を見るだけの操作（`view`・`list`・`diff`・`checks`）は聞かない。
 
 参考（Claude Code 公式ドキュメント）: [Permissions](https://code.claude.com/docs/en/permissions)、

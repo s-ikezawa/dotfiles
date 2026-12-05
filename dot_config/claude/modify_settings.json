@@ -29,90 +29,136 @@ printf '%s\n' "$current" | /usr/bin/jq '
   # Read を禁止すると、そのファイルへの Edit・Write と、cat・head・tail・sed などのコマンドでの読み込みも止まる。
   # ただし grep -r や、Python などのスクリプトがファイルを開くのは止まらないので、万全ではない。
   # 書き方（このファイルは ~/.config/claude/settings.json に入る）:
-  #   ~/path   ホームから
-  #   path     今いるフォルダの下の、どの深さでも（.env なら、どのプロジェクトの .env も）
-  #   !path    前に書いた「path」形式のルールから除く（~/ で始まるルールからは除けない）
+  #   ~/path      ホームから
+  #   //**/name   どこにあっても（ほかのリポジトリや、起動したフォルダより上にあっても）
+  #   name        起動したフォルダの下の、どの深さでも。上のフォルダやほかのリポジトリには効かない
+  #   !name       前に書いた「name」形式のルールから除く（~/ や // で始まるルールからは除けない）
   #   /path は「設定ファイルの場所から」の意味になる（絶対パスではない）ので使わない。
-  # Claude Code が足した deny は残し、無いものだけを後ろに足す。! のルールは前のルールにしか効かないので、
-  # unique で並べ替えずに順番を保つ。
+  # Claude Code が足したルールは残す。ここで管理するルールは一度取り除いてから、この順番で後ろに付け直す
+  # （! のルールは前のルールにしか効かないので、先に入っていた ! が前に来ないようにする）。
   | .permissions.deny = (
-      (.permissions.deny // []) as $current
-      | $current + ([
-          # プロジェクトの中の環境変数ファイル。見本（.env.example など）は読めるようにする
-          "Read(.env)",
-          "Read(.env.*)",
-          "Read(!.env.example)",
-          "Read(!.env.sample)",
-          "Read(!.env.template)",
-          "Read(.envrc)",
-          "Read(secrets/**)",
-          # 秘密鍵・証明書・Terraform の state（中に秘密の値がそのまま残る）
-          "Read(*.pem)",
-          "Read(*.key)",
-          "Read(*.p12)",
-          "Read(*.pfx)",
-          "Read(*.jks)",
-          "Read(*.keystore)",
-          "Read(*.tfstate)",
-          "Read(*.tfstate.backup)",
-          # SSH・GPG（SSH の鍵は 1Password にあるが、ほかの鍵が置かれても読ませない）
-          "Read(~/.ssh/**)",
-          "Read(~/.gnupg/**)",
-          # クラウド。AWS は config（プロファイル名）は読めるようにし、認証情報とそのキャッシュだけ止める
-          "Read(~/.aws/credentials)",
-          "Read(~/.aws/sso/cache/**)",
-          "Read(~/.aws/cli/cache/**)",
-          "Read(~/.azure/**)",
-          "Read(~/.config/gcloud/**)",
-          "Read(~/.kube/**)",
-          "Read(~/.terraform.d/credentials.tfrc.json)",
-          # git・GitHub のトークン
-          "Read(~/.git-credentials)",
-          "Read(~/.netrc)",
-          "Read(~/.config/gh/hosts.yml)",
-          # Docker（.zshenv で DOCKER_CONFIG を ~/.config/docker にしている。既定の場所も止める）
-          "Read(~/.config/docker/config.json)",
-          "Read(~/.docker/config.json)",
-          # パッケージの公開用トークン
-          "Read(~/.npmrc)",
-          "Read(~/.pypirc)",
-          "Read(~/.gem/credentials)",
-          "Read(~/.cargo/credentials)",
-          "Read(~/.cargo/credentials.toml)",
-          # データベースのパスワード
-          "Read(~/.pgpass)",
-          "Read(~/.my.cnf)",
-          # 1Password の CLI・macOS のキーチェーン
-          "Read(~/.config/op/**)",
-          "Read(~/Library/Keychains/**)",
-          # シェルと DB クライアントの履歴（打ったパスワードやトークンが残ることがある）。.zshenv で置き場所を変えている
-          "Read(~/.local/state/zsh/history)",
-          "Read(~/.local/state/psql_history)",
-          "Read(~/.local/state/mysql_history)",
-          "Read(~/.zsh_history)",
-          "Read(~/.bash_history)",
-          # Claude Code 自身のログイン情報（ふだんはキーチェーンにあり、ファイルは予備）
-          "Read(~/.config/claude/.credentials.json)",
-          "Read(~/.claude/.credentials.json)"
-        ] - $current)
+      [
+        # プロジェクトの環境変数ファイル。.env.* の見本（.env.example など）は読めるようにするので、
+        # .env.* は起動したフォルダの下だけに効く形で書く（// の形にすると ! で除けない）
+        "Read(.env)",
+        "Read(.env.*)",
+        "Read(!.env.example)",
+        "Read(!.env.*.example)",
+        "Read(!.env.sample)",
+        "Read(!.env.template)",
+        "Read(!.env.dist)",
+        "Read(!.env.defaults)",
+        "Read(.envrc)",
+        "Read(.dev.vars)",
+        "Read(.dev.vars.*)",
+        "Read(secrets/**)",
+        # mise の秘密用の設定（mise は秘密の値を *.local.toml に書くよう勧めている）
+        "Read(mise.local.toml)",
+        "Read(.mise.local.toml)",
+        "Read(mise.*.local.toml)",
+        "Read(.mise.*.local.toml)",
+        # 秘密鍵・証明書・Terraform の state（中に秘密の値がそのまま残る）・サービスアカウントの鍵
+        "Read(*.pem)",
+        "Read(*.key)",
+        "Read(*.p12)",
+        "Read(*.pfx)",
+        "Read(*.jks)",
+        "Read(*.keystore)",
+        "Read(*.tfstate)",
+        "Read(*.tfstate.backup)",
+        "Read(*firebase-adminsdk*.json)",
+        "Read(serviceAccountKey.json)",
+        "Read(service-account*.json)",
+        # 上のうち見本の例外が要らないものは、起動したフォルダの外（モノレポの上のフォルダ・ほかのリポジトリ）でも止める
+        "Read(//**/.env)",
+        "Read(//**/.env.local)",
+        "Read(//**/.env.*.local)",
+        "Read(//**/.env.production)",
+        "Read(//**/.envrc)",
+        "Read(//**/.dev.vars)",
+        "Read(//**/*.pem)",
+        "Read(//**/*.key)",
+        "Read(//**/*.tfstate)",
+        # SSH・GPG（SSH の鍵は 1Password にあるが、ほかの鍵が置かれても読ませない）
+        "Read(~/.ssh/**)",
+        "Read(~/.gnupg/**)",
+        # クラウド。AWS は config（プロファイル名）は読めるようにし、認証情報とそのキャッシュだけ止める
+        "Read(~/.aws/credentials)",
+        "Read(~/.aws/sso/cache/**)",
+        "Read(~/.aws/cli/cache/**)",
+        "Read(~/.aws/login/cache/**)",
+        "Read(~/.azure/**)",
+        "Read(~/.config/gcloud/**)",
+        "Read(~/.kube/**)",
+        "Read(~/.terraform.d/credentials.tfrc.json)",
+        # git・GitHub のトークン
+        "Read(~/.git-credentials)",
+        "Read(~/.config/git/credentials)",
+        "Read(~/.netrc)",
+        "Read(~/.config/gh/hosts.yml)",
+        # Docker（.zshenv で DOCKER_CONFIG を ~/.config/docker にしている。既定の場所も止める）と、
+        # Colima の VM に入る SSH の鍵（VM を作ると _lima/_config にできる）
+        "Read(~/.config/docker/config.json)",
+        "Read(~/.docker/config.json)",
+        "Read(~/.config/colima/_lima/_config/**)",
+        # パッケージの公開用トークン
+        "Read(~/.npmrc)",
+        "Read(~/.pypirc)",
+        "Read(~/.gem/credentials)",
+        "Read(~/.cargo/credentials)",
+        "Read(~/.cargo/credentials.toml)",
+        # データベースのパスワード
+        "Read(~/.pgpass)",
+        "Read(~/.my.cnf)",
+        "Read(~/.mylogin.cnf)",
+        # 暗号化の鍵（mise と sops の age の鍵）・1Password の CLI・macOS のキーチェーン
+        "Read(~/.config/mise/age.txt)",
+        "Read(~/.config/sops/age/keys.txt)",
+        "Read(~/Library/Application Support/sops/age/keys.txt)",
+        "Read(~/.config/op/**)",
+        "Read(~/Library/Keychains/**)",
+        # シェルと DB クライアントの履歴（打ったパスワードやトークンが残ることがある）。.zshenv で置き場所を変えている。
+        # ~/.config/zsh/.zsh_history は、.zshrc で変える前に /etc/zshrc が書いていた古い履歴
+        "Read(~/.local/state/zsh/**)",
+        "Read(~/.config/zsh/.zsh_history)",
+        "Read(~/.local/state/psql_history)",
+        "Read(~/.local/state/mysql_history)",
+        "Read(~/.zsh_history)",
+        "Read(~/.bash_history)",
+        # Claude Code 自身。ログイン情報（ふだんはキーチェーンにあり、ファイルは予備）、MCP サーバーの API キーが入る
+        # .claude.json とそのバックアップ、貼り付けた秘密の値が残りうるプロンプトの履歴。
+        # projects/ は Claude が自分のツールの出力を読み返すのに使うので止めない
+        "Read(~/.config/claude/.credentials.json)",
+        "Read(~/.config/claude/.claude.json)",
+        "Read(~/.config/claude/backups/**)",
+        "Read(~/.config/claude/history.jsonl)",
+        "Read(~/.claude/.credentials.json)",
+        "Read(~/.claude.json)"
+      ] as $managed
+      | ((.permissions.deny // []) - $managed) + $managed
     )
 
   # GitHub に出す操作（push と、PR を作る・変える操作）は、自動で許可するモードでも毎回確かめる（permissions.ask）。
-  # deny と同じく、Claude Code が足したものは残し、無いものだけを足す。PR を見るだけの操作（view・list・diff・checks）は聞かない。
-  # "Bash(git push *)" は引数付きの push に、"Bash(git push)" は引数なしの push に当たる。
+  # PR を見るだけの操作（view・list・diff・checks）は聞かない。deny と同じく、Claude Code が足したものは残す。
+  # 末尾の " *" はそれが唯一のワイルドカードなら引数なしにも当たる（"Bash(git push *)" は git push にも当たる）。
+  # git -C <dir> push は * が 2 つになるので、引数なしの形も書く。
+  # "Bash(git push)" は以前この一覧に入れていたが、"Bash(git push *)" と同じなので取り除く。
   | .permissions.ask = (
-      (.permissions.ask // []) as $current
-      | $current + ([
-          "Bash(git push)",
-          "Bash(git push *)",
-          "Bash(gh pr create *)",
-          "Bash(gh pr merge *)",
-          "Bash(gh pr close *)",
-          "Bash(gh pr reopen *)",
-          "Bash(gh pr edit *)",
-          "Bash(gh pr ready *)",
-          "Bash(gh pr comment *)",
-          "Bash(gh pr review *)"
-        ] - $current)
+      [
+        "Bash(git push *)",
+        "Bash(git -C * push)",
+        "Bash(git -C * push *)",
+        "Bash(gh pr create *)",
+        "Bash(gh pr merge *)",
+        "Bash(gh pr close *)",
+        "Bash(gh pr reopen *)",
+        "Bash(gh pr edit *)",
+        "Bash(gh pr ready *)",
+        "Bash(gh pr comment *)",
+        "Bash(gh pr review *)",
+        "Bash(gh pr update-branch *)",
+        "Bash(gh pr revert *)"
+      ] as $managed
+      | ((.permissions.ask // []) - $managed - ["Bash(git push)"]) + $managed
     )
 '
