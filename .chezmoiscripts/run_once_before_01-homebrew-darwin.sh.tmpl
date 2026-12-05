@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+{{ template "lib.sh" }}
+
+if load_brew; then
+  skip "Homebrew はインストール済み ($(command -v brew))"
+else
+  # Homebrew の installer は NONINTERACTIVE=1 のとき `sudo -n`（パスワードを聞かない）で
+  # 権限を確認するため、認証情報がキャッシュされていないと管理者であっても
+  #   Need sudo access on macOS (e.g. the user ... needs to be an Administrator)!
+  # で即 abort する。そこで先に認証し、インストールが終わるまで延長しておく。
+  ensure_sudo "Homebrew のインストールに必要"
+
+  log "Homebrew をインストール"
+  NONINTERACTIVE=1 /bin/bash -c \
+    "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  load_brew || { echo "brew を PATH に載せられませんでした" >&2; exit 1; }
+  log "Homebrew: $(brew --version | head -n1)"
+fi

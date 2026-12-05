@@ -1,0 +1,12 @@
+# ホームディレクトリに配置しない、リポジトリ管理用のファイル。
+README.md
+install.sh
+
+# OS 専用の run_ スクリプトは、ファイル名の末尾（.sh の直前）に -<OS> を付ける。
+# 他の OS ではここで除外して、実行されないようにする。
+{{ if ne .chezmoi.os "darwin" -}}
+.chezmoiscripts/*-darwin.sh
+{{ end -}}
+{{ if ne .chezmoi.os "linux" -}}
+.chezmoiscripts/*-linux.sh
+{{ end -}}
