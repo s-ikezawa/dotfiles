@@ -20,11 +20,12 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 | 順 | 段階 | スクリプト | 内容 | 対象 OS |
 | --- | --- | --- | --- | --- |
 | 1 | 配置前 | `run_once_before_01-homebrew.sh.tmpl` | [Homebrew](https://docs.brew.sh/Installation) をインストール | macOS |
-| 2 | 配置 | — | dotfiles をホームディレクトリに配置 | |
+| 2 | 配置前 | `run_once_before_02-mise.sh.tmpl` | [mise](https://mise.jdx.dev/installing-mise.html) をインストール（`~/.local/bin/mise`） | 共通 |
+| 3 | 配置 | — | dotfiles をホームディレクトリに配置 | |
 
 - `run_once_` は一度成功すると、スクリプトの中身が変わるまで再実行されない。
 - `run_onchange_` は中身（テンプレートを展開した結果）が変わったときに再実行される。
-- 共通の処理（ログ出力、Homebrew の PATH 設定、sudo の認証など）は
+- 共通の処理（ログ出力、`~/.local/bin` と Homebrew の PATH 設定、sudo の認証など）は
   `.chezmoitemplates/lib.sh` にあり、各スクリプトの冒頭で `{{ template "lib.sh" }}` として展開する。
 
 参考（chezmoi 公式ドキュメント）:

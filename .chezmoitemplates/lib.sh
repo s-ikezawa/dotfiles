@@ -4,6 +4,10 @@ set -Eeuo pipefail
 
 trap 'printf "\033[1;31mFAIL\033[0m %s:%s: %s\n" "${BASH_SOURCE[0]##*/}" "$LINENO" "$BASH_COMMAND" >&2' ERR
 
+# mise と Claude Code のインストーラーが入れる ~/.local/bin を PATH に載せる。
+# 初回は dotfiles（.zshenv など）を配置する前にスクリプトが走るため、ここで明示する。
+export PATH="${HOME}/.local/bin:${PATH}"
+
 log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 skip() { printf '\033[1;33m--\033[0m  %s\n' "$*"; }
 
