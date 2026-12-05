@@ -1,0 +1,40 @@
+# mise で入れる CLI。`mise install` で入る。
+# https://mise.jdx.dev/dev-tools/
+
+[tools]
+# App Store のアプリを CLI で入れる（20-packages.toml の mas: で使う）
+mas = { version = "latest", os = ["macos"] }
+
+# 高速な grep（rg）。.gitignore を見て、無視されたファイルは検索しない
+ripgrep = "latest"
+
+# 高速な find（fd）。.gitignore を見て、無視されたファイルは出さない
+fd = "latest"
+
+# あいまい検索で一覧から選ぶ
+fzf = "latest"
+
+# シンタックスハイライト付きの cat（bat）
+bat = "latest"
+
+# アイコンと git の状態付きの ls（eza）
+eza = "latest"
+
+# よく行くフォルダへ `z <名前の一部>` で移動する（zoxide）。`zi` で候補を fzf から選ぶ
+zoxide = "latest"
+
+# JSON を整形・抽出する（jq）。Claude Code のステータスラインでも使う。
+# macOS にも /usr/bin/jq があるが、OS の更新でバージョンが変わらないよう mise で揃える。
+jq = "latest"
+
+# YAML / TOML / XML を jq と同じ書き方で整形・抽出・書き換える（mikefarah 版の yq）
+yq = "latest"
+
+# リポジトリを ~/Projects/<ホスト>/<オーナー>/<リポジトリ> に揃えて clone する（root は git の設定 ghq.root）
+ghq = "latest"
+
+# git の差分を単語単位の色分けと行番号付きで表示する（delta）。git の core.pager に使う
+delta = "latest"
+
+# AWS の CLI（aws）
+aws-cli = "latest"

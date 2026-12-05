@@ -36,6 +36,29 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 - [.chezmoiscripts/](https://www.chezmoi.io/reference/special-directories/chezmoiscripts/) — ホームディレクトリに何も作らずにスクリプトを置く場所
 - [.chezmoitemplates/](https://www.chezmoi.io/reference/special-directories/chezmoitemplates/) — `{{ template "..." }}` で読み込む共通テンプレートの置き場所
 
+## mise の設定ファイル
+
+mise の設定は `~/.config/mise/conf.d/` に用途ごとに分けて置く。mise は `conf.d/*.toml` を名前順に読む。
+
+| ファイル | 内容 |
+| --- | --- |
+| `00-settings.toml` | mise 本体の設定（GitHub API のトークンを gh から取る） |
+| `10-tools.toml` | mise で入れる CLI（`[tools]`） |
+| `20-packages.toml` | Homebrew・App Store で入れるもの（`[bootstrap.packages]`。macOS のみ） |
+| `30-macos.toml` | macOS の設定（`[bootstrap.macos.defaults]`） |
+| `40-tasks.toml` | タスク（`mise run up` でまとめて更新） |
+
+`~/.config/mise/config.toml` は置かない。`mise use -g` などを実行すると `config.toml` が作られるが、
+そこに書かれたものは chezmoi の管理外になるので、残したいものは `conf.d/` のファイルに書き写す。
+
+参考（mise 公式ドキュメント）:
+
+- [Configuration: Split config with conf.d](https://mise.jdx.dev/configuration.html) — `conf.d` の読み込み順
+- [Dev tools](https://mise.jdx.dev/dev-tools/) — `[tools]`
+- [Bootstrap: Packages](https://mise.jdx.dev/bootstrap/packages/) — `[bootstrap.packages]`（`brew:` / `brew-cask:` / `mas:`）
+- [Bootstrap: macOS defaults](https://mise.jdx.dev/bootstrap/macos-defaults.html) — `[bootstrap.macos.defaults]`
+- [Tasks](https://mise.jdx.dev/tasks/) — `[tasks]`
+
 ## zsh の設定ファイル
 
 zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.config/zsh`）。

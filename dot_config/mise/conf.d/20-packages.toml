@@ -1,0 +1,67 @@
+# Homebrew と App Store で入れるもの。`mise bootstrap --only packages` で入る。
+# https://mise.jdx.dev/bootstrap/packages/
+
+[bootstrap.packages]
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+"brew:git" = { os = "macos" }
+# install.sh で一時的に使った chezmoi の後継。以降はこちらを使う
+"brew:chezmoi" = { os = "macos" }
+# GitHub CLI。00-settings.toml の credential_command から呼ぶため、非対話シェルでも
+# PATH にある Homebrew で入れる
+"brew:gh" = { os = "macos" }
+
+# GNU 版のコマンド。macOS 標準の BSD 版はオプションや挙動が違い（sed -i、grep -P、find -printf など）、
+# Linux 向けに書かれた手順やスクリプトがそのままでは動かないため。
+# g 接頭辞なしの名前は <prefix>/opt/<formula>/libexec/gnubin に入る。
+"brew:coreutils" = { os = "macos" }   # ls・cp・date・readlink など
+"brew:gnu-sed" = { os = "macos" }     # sed
+"brew:grep" = { os = "macos" }        # grep・egrep・fgrep
+"brew:findutils" = { os = "macos" }   # find・xargs・locate
+"brew:gawk" = { os = "macos" }        # awk（gensub や -i inplace などが使える）
+"brew:gnu-tar" = { os = "macos" }     # tar（--transform や --exclude-vcs などが使える）
+"brew:diffutils" = { os = "macos" }   # diff・cmp（diff --color など。macOS の diff は版が古い）
+"brew:make" = { os = "macos" }        # make（macOS の make は 3.81 と古く、.ONESHELL などが使えない）
+
+# ---------------------------------------------------------------------------
+# 開発
+# ---------------------------------------------------------------------------
+# Docker。macOS では Linux の VM の中で動かすので、VM を用意する Colima（`colima start` で起動する）と
+# docker の CLI を入れる。Docker Desktop・OrbStack と違い、業務で使っても有料のライセンスが要らない。
+"brew:colima" = { os = "macos" }
+"brew:docker" = { os = "macos" }          # CLI だけ（Docker Desktop ではない）
+"brew:docker-compose" = { os = "macos" }  # docker compose
+"brew:docker-buildx" = { os = "macos" }   # docker buildx（BuildKit でのビルド）
+# docker login の認証情報を macOS のキーチェーンに預ける（docker-credential-osxkeychain）。
+# 無いと Docker の config.json に base64 で書かれる
+"brew:docker-credential-helper" = { os = "macos" }
+
+# データベースのクライアント。サーバー本体は入れず、compose などでコンテナで動かすものにつなぐ。
+# どちらも keg-only なので PATH には入らない
+"brew:libpq" = { os = "macos" }         # psql・pg_dump など（PostgreSQL）
+"brew:mysql-client" = { os = "macos" }  # mysql・mysqldump など（MySQL）
+
+# PDF の文字の取り出しとページの画像化（poppler の pdftotext・pdftoppm など）。主に Claude Code が PDF を読むのに使う。
+# Claude Code の Read ツールは、PDF のページを pdftoppm で画像にして読むので、図も読める（無いと PDF を開けない）。
+# mise の registry の poppler（conda:poppler）は一部の日本語の PDF を文字にできなかったので、Homebrew のものにする
+"brew:poppler" = { os = "macos" }
+
+# ---------------------------------------------------------------------------
+# GUI
+# ---------------------------------------------------------------------------
+"brew-cask:1password" = { os = "macos" }
+"brew-cask:1password-cli" = { os = "macos" }
+"brew-cask:google-chrome" = { os = "macos" }
+"brew-cask:firefox" = { os = "macos" }
+"brew-cask:claude" = { os = "macos" }              # Claude デスクトップ
+"brew-cask:obsidian" = { os = "macos" }
+"brew-cask:karabiner-elements" = { os = "macos" }
+# 永続セッション付きのターミナルマルチプレクサ（Rex）。macOS 15 以降が必要。
+# formula の rex は別物なので、cask の rex-app を入れる
+"brew-cask:rex-app" = { os = "macos" }
+
+# ---------------------------------------------------------------------------
+# App Store（mas で入れる。数字は App Store のアプリの ID）
+# ---------------------------------------------------------------------------
+"mas:497799835" = { os = "macos" } # Xcode
