@@ -79,7 +79,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
 | `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
-| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完） |
+| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完、fzf） |
 
 zsh が作るファイルも XDG Base Directory に合わせて置く。
 
@@ -93,6 +93,15 @@ Terminal.app のセッションの復元（`~/.config/zsh/.zsh_sessions`）は�
 `.zshenv` の `SHELL_SESSIONS_DISABLE=1` で無効にしている。`/etc/zshrc` から読まれるため `.zshrc` では間に合わない。
 
 macOS の `/bin/zsh` は Homebrew の補完（`/opt/homebrew/share/zsh/site-functions`）を読まないので、`.zshrc` で `fpath` に足している。
+
+fzf は `.zshrc` で zsh 用のキーを読み込み、ファイル・フォルダの一覧は fd で出す。
+
+| キー・コマンド | 動作 |
+| --- | --- |
+| `ctrl+t` | ファイルを選んで入力行に入れる（fd） |
+| `ctrl+r` | 履歴を検索する |
+| `alt+c` | フォルダを選んで移動する（fd）。ターミナルで Option キーを Meta として送る設定が要る |
+| `rgf [検索語]` | ファイルの中身を rg で検索し、選んだ行を `$EDITOR`（未設定なら vim）で開く。入力を変えるたびに rg で検索し直す |
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
 `/etc/zshenv` で `ZDOTDIR` を設定している Mac でも、していない Mac でも、
@@ -126,6 +135,8 @@ macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に
 - [zsh: Options（History）](https://zsh.sourceforge.io/Doc/Release/Options.html#History) — 履歴のオプション
 - [zsh: Completion System（compinit）](https://zsh.sourceforge.io/Doc/Release/Completion-System.html#Use-of-compinit) — 補完の索引の置き場所（`-d`）
 - [mise activate](https://mise.jdx.dev/cli/activate.html)
+- [fzf: Setting up shell integration](https://github.com/junegunn/fzf#setting-up-shell-integration) — `fzf --zsh` と `FZF_CTRL_T_COMMAND` など
+- [fzf: Ripgrep integration](https://github.com/junegunn/fzf/blob/master/ADVANCED.md#ripgrep-integration) — `rgf` の元にした書き方
 - [Homebrew: FAQ（keg-only）](https://docs.brew.sh/FAQ#what-does-keg-only-mean) — keg-only の formula が PATH に入らない理由
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
 - [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明
