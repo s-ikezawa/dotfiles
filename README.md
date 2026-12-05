@@ -67,7 +67,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`、Docker、1Password の SSH エージェント、Homebrew、PATH） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
@@ -102,6 +102,8 @@ macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に
 - [Homebrew: FAQ（keg-only）](https://docs.brew.sh/FAQ#what-does-keg-only-mean) — keg-only の formula が PATH に入らない理由
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
 - [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明
+- [psql](https://www.postgresql.org/docs/current/app-psql.html) — `PSQL_HISTORY`
+- [mysql Client Logging](https://dev.mysql.com/doc/refman/8.4/en/mysql-logging.html) — `MYSQL_HISTFILE`
 
 ## Docker（macOS）
 
