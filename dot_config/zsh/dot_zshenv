@@ -39,6 +39,20 @@ if [[ $OSTYPE == darwin* ]]; then
 fi
 
 # ---------------------------------------------------------------------------
+# SSH エージェント（1Password）
+# ---------------------------------------------------------------------------
+# ssh と Dev Containers（devcontainer CLI・VS Code。コンテナに SSH_AUTH_SOCK のエージェントを渡す）が
+# 1Password の鍵を使えるようにする。macOS の既定（launchd の空のエージェント）のままだと、
+# コンテナの中の git が鍵を使えない。1Password の設定で SSH エージェントを有効にしておくこと。
+# 1Password が起動していない（ソケットが無い）ときや、別のエージェントが設定済み（ssh -A の転送先など）の
+# ときは何もしない。
+_op_agent_sock="$HOME/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+if [[ -S $_op_agent_sock && ( -z $SSH_AUTH_SOCK || $SSH_AUTH_SOCK == /private/tmp/com.apple.launchd.*/Listeners ) ]]; then
+  export SSH_AUTH_SOCK=$_op_agent_sock
+fi
+unset _op_agent_sock
+
+# ---------------------------------------------------------------------------
 # Homebrew
 # ---------------------------------------------------------------------------
 # Apple Silicon の場所。brew shellenv はサブプロセスを起こすので、既定の場所を直接指定する。

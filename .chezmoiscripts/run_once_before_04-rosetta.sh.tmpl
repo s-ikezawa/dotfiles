@@ -1,0 +1,15 @@
+{{ if and (eq .chezmoi.os "darwin") (eq .chezmoi.arch "arm64") -}}
+#!/usr/bin/env bash
+{{ template "lib.sh" }}
+
+# Rosetta 2（x86_64 のバイナリを Apple Silicon で動かす仕組み）を入れる。
+# Colima（~/.config/colima/_templates/default.yaml の rosetta: true）が、amd64 だけで配られている
+# イメージを速く動かすのに使う。無くても Colima は警告を出して binfmt（qemu。遅い）で動かす。
+# oahd は Rosetta の常駐プロセスで、Colima も同じ方法で有無を調べている。
+if /usr/bin/pgrep -q oahd; then
+  skip "Rosetta はインストール済み"
+else
+  log "Rosetta をインストール（sudo の認証が必要）"
+  sudo /usr/sbin/softwareupdate --install-rosetta --agree-to-license
+fi
+{{ end -}}

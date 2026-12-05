@@ -22,7 +22,8 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 | 1 | 配置前 | `run_once_before_01-homebrew.sh.tmpl` | [Homebrew](https://docs.brew.sh/Installation) をインストール | macOS |
 | 2 | 配置前 | `run_once_before_02-mise.sh.tmpl` | [mise](https://mise.jdx.dev/installing-mise.html) をインストール（`~/.local/bin/mise`） | 共通 |
 | 3 | 配置前 | `run_once_before_03-claude-code.sh.tmpl` | [Claude Code](https://code.claude.com/docs/en/setup) をインストール（設定の置き場所は `~/.config/claude`） | 共通 |
-| 4 | 配置 | — | dotfiles をホームディレクトリに配置 | |
+| 4 | 配置前 | `run_once_before_04-rosetta.sh.tmpl` | [Rosetta](https://support.apple.com/en-us/102527) をインストール（Colima で amd64 のイメージを速く動かすため） | macOS（Apple Silicon） |
+| 5 | 配置 | — | dotfiles をホームディレクトリに配置 | |
 
 - `run_once_` は一度成功すると、スクリプトの中身が変わるまで再実行されない。
 - `run_onchange_` は中身（テンプレートを展開した結果）が変わったときに再実行される。
@@ -66,7 +67,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`、Homebrew、PATH） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`、Docker、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
@@ -117,6 +118,8 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 - `DOCKER_HOST` などは zsh から起動したプロセスと、ログインシェルの環境を読み込むアプリ（VS Code など）にだけ渡る。
 - Testcontainers は `DOCKER_HOST` と `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` で Colima につながる。
 - Dev Containers 用の devcontainer CLI と VS Code は入れていない。後から入れても Docker 側の設定は追加しなくてよい。
+- `SSH_AUTH_SOCK` を 1Password の SSH エージェントに向けているので、ssh と Dev Containers のコンテナの中の git が
+  1Password の鍵を使える。1Password の設定で SSH エージェントを有効にしておく（1Password が起動していなければ何もしない）。
 
 参考:
 
@@ -124,6 +127,7 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 - [chezmoi: Manage part, but not all, of a file](https://www.chezmoi.io/user-guide/manage-different-types-of-file/#manage-part-but-not-all-of-a-file) — `modify_` スクリプト
 - [Testcontainers: Supported Docker environments](https://java.testcontainers.org/supported_docker_environment/) — Colima での設定
 - [VS Code: Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers)
+- [1Password: Get started with 1Password for SSH](https://developer.1password.com/docs/ssh/get-started/) — SSH エージェントと `SSH_AUTH_SOCK`
 
 ## OS 専用のスクリプト
 
