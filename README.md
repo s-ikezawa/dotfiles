@@ -173,6 +173,36 @@ SSH の鍵は 1Password の Main 保管庫に「SSH 鍵」のアイテムとし�
 
 - [1Password: SSH agent config file](https://developer.1password.com/docs/ssh/agent/config/) — `agent.toml` の書き方
 
+## Rex のキー割り当て
+
+Rex（ターミナルマルチプレクサ）を tmux 風のキーで操作する。設定は `~/.config/rex/init.lua` に Lua で書く。
+
+- Rex のサーバーはファイルの変更を見張っていないので、変えたら `rex config reload` で読み直す
+- `rex config check` で書き間違いを、`rex keymap` で読み込まれたキーとアプリからの警告を確かめる
+- Rex の画面（Change Shortcut…）で変えたショートカットは `init.lua` より優先されるので、画面では変えない
+- フォントなどアプリの設定は `init.lua` ではなく defaults にあるので、`30-macos.toml` で書く
+
+プレフィックスは `ctrl+q`（2 回押すとターミナルに `ctrl+q` を送る）。zsh・Neovim・Claude Code の既定の割り当てと
+いちばんぶつからないキーを選んだ（理由は `init.lua` のコメント）。
+
+| キー | 動作 | tmux との違い |
+| --- | --- | --- |
+| `c` `n` `p` `,` `&` `1`〜`9` | タブ（tmux の window）を作る・次へ・前へ・名前を変える・閉じる・番号で移る | タブは 1 から数える |
+| `\|` `-` | ペインを右・下に分割 | tmux の `%` `"` の代わり |
+| 矢印か `h` `j` `k` `l`、`o` `;` | ペインを移る・次のペインへ・直前のペインへ | `h` `j` `k` `l` は tmux の既定には無い。`;` はタブやセッションをまたいで戻る |
+| `z` `x` `!` | ペインのズーム・閉じる・新しいタブに出す | |
+| `r` | resize モードに入る。中では `h` `j` `k` `l` か矢印で大きさを変え、`=` でそろえ、`esc` `enter` `q` で抜ける | tmux の `bind -r` の代わり。時間では抜けず、モードの中では割り当てたキー以外を無視する |
+| `[` `]` | コピーモードに入る・貼り付け | コピーモードの中は Rex の既定（vi 風）のまま |
+| `s` `w` `$` `(` `)` | セッションを選ぶ・名前を変える・前へ・次へ | |
+| `:` `?` | コマンドパレット | |
+
+参考（Rex 公式ドキュメント）:
+
+- [Configuration File](https://www.superlogical.com/rex/docs/customize/config) — `init.lua` の置き場所と読み直し方
+- [Keyboard Shortcuts](https://www.superlogical.com/rex/docs/customize/keyboard-shortcuts) — `rex.bind` とキーの書き方
+- [Key Sequences](https://www.superlogical.com/rex/docs/customize/key-sequences) — `ctrl+q>c` のようなプレフィックス
+- [Mac Actions](https://www.superlogical.com/rex/docs/reference/mac-actions) — アクションの一覧と既定のショートカット
+
 ## OS 専用のスクリプト
 
 特定の OS でだけ動かすスクリプトは、chezmoi 公式ドキュメントの方法に従い、
