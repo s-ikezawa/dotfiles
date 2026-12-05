@@ -13,4 +13,12 @@ printf '%s\n' "$current" | /usr/bin/jq '
   # スクロールバックに残らず、Rex のコピーモードや Cmd+F で過去の会話をさかのぼれない。
   # /tui fullscreen で切り替えても、次の chezmoi apply で戻る。
   .tui = "default"
+
+  # ステータスライン（使用率のバー）。リセットまでの残り時間は時間で変わるので、操作していなくても
+  # 60 秒ごとに描き直す（refreshInterval を付けないと、応答のたびにしか更新されない）。
+  | .statusLine = {
+      type: "command",
+      command: "~/.config/claude/scripts/statusline.sh",
+      refreshInterval: 60
+    }
 '
