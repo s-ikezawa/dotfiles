@@ -158,6 +158,22 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 - [VS Code: Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers)
 - [1Password: Get started with 1Password for SSH](https://developer.1password.com/docs/ssh/get-started/) — SSH エージェントと `SSH_AUTH_SOCK`
 
+## Claude Code の設定
+
+| ファイル | 内容 |
+| --- | --- |
+| `~/.config/claude/CLAUDE.md` | すべてのプロジェクトで Claude Code に伝えること（GNU 版のコマンドを使う） |
+| `~/.config/claude/settings.json` | `modify_settings.json` で、表示方式（`tui`）だけをマージする。ほかのキーは Claude Code が書き換えるので管理しない |
+
+表示方式は classic（`"tui": "default"`）にする。fullscreen は代替画面に描くので、会話がターミナルの
+スクロールバックに残らず、Rex のコピーモードや `Cmd+F` で過去の会話をさかのぼれない。
+`/tui fullscreen` で切り替えても、次の `chezmoi apply` で classic に戻る。
+
+参考:
+
+- [Claude Code: Fullscreen rendering](https://code.claude.com/docs/en/fullscreen) — fullscreen と classic の違い
+- [Claude Code settings: tui](https://code.claude.com/docs/en/settings-reference#tui)
+
 ## SSH の鍵（1Password）
 
 SSH の鍵は 1Password の Main 保管庫に「SSH 鍵」のアイテムとして置き、1Password の SSH エージェントで使う。
