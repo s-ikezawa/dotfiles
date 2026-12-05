@@ -96,6 +96,26 @@ rex.bind("resize/q", "client.mode.exit")
 bind("[", "pane.copy_mode.enter")
 bind("]", "pane.paste")
 
+-- cmd+[ ・cmd+] で、コピーモードに入って前・次のプロンプトへ飛び、カーソルをそのプロンプトの行に置く。
+-- そのまま shift+v などで選び始められる。Neovim の端末で前後のプロンプトへ飛ぶ [[ ]] に合わせて括弧にした。
+-- Rex の既定の cmd+up・cmd+down（client.prompt.*）は画面をスクロールするだけで、コピーモードのカーソルは
+-- ついてこない。飛ぶとそのプロンプトが画面の一番上に来るので、続けてカーソルを画面の一番上（shift+h）へ動かす。
+-- Rex ではコピーモードの中だけで効くキーを足せないので、[[ ]] そのものは割り当てられない
+-- （シェルで [ を打てなくなる）。プロンプトの区切りは .zshrc で送っている（OSC 133）。
+for _, p in ipairs({ { key = "[", dir = "previous", title = "Previous" }, { key = "]", dir = "next", title = "Next" } }) do
+  local name = "copy_prompt_" .. p.dir
+  rex.action{
+    name = name,
+    title = "Copy Mode at " .. p.title .. " Prompt",
+    run = function()
+      rex.client.queue("pane.copy_mode.enter")
+      rex.client.queue("client.prompt." .. p.dir)
+      rex.client.queue("pane.copy_mode.move", { to = "screen_top" })
+    end,
+  }
+  rex.bind("cmd+" .. p.key, name)
+end
+
 -- ---------------------------------------------------------------------------
 -- セッション
 -- ---------------------------------------------------------------------------
