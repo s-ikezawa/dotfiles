@@ -1,3 +1,10 @@
 # ホームディレクトリに配置しない、リポジトリ管理用のファイル。
 README.md
 install.sh
+
+# macOS 専用のファイル。他の OS では配置しない。
+# （run_ スクリプトは .chezmoiignore ではなく、中身をテンプレートの if で囲んで OS を分ける）
+{{ if ne .chezmoi.os "darwin" -}}
+.config/docker/config.json
+.config/colima
+{{ end -}}

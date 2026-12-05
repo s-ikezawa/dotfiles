@@ -102,6 +102,29 @@ macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
 - [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明
 
+## Docker（macOS）
+
+Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`colima start` で起動する）。
+
+| ファイル | 内容 |
+| --- | --- |
+| `~/.config/zsh/.zshenv` | `DOCKER_CONFIG`（`~/.config/docker`）、`DOCKER_HOST`（Colima のソケット）、`TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` |
+| `~/.config/docker/config.json` | `modify_private_config.json` で、Homebrew の compose・buildx の場所（`cliPluginsExtraDirs`）と、認証情報をキーチェーンに置く設定（`credsStore`）だけをマージする。ほかのキーは Docker が書き換えるので管理しない |
+| `~/.config/colima/_templates/default.yaml` | 新しく作る VM の既定値（CPU とメモリはホストの半分、vz・virtiofs・Rosetta） |
+
+- Colima は `~/.colima` が無ければ `~/.config/colima` を使う。`~/.colima` ができると `DOCKER_HOST` の指す先がずれるので、
+  `brew services start colima` は使わない（`XDG_CONFIG_HOME` が渡らず `~/.colima` が作られる）。
+- `DOCKER_HOST` などは zsh から起動したプロセスと、ログインシェルの環境を読み込むアプリ（VS Code など）にだけ渡る。
+- Testcontainers は `DOCKER_HOST` と `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` で Colima につながる。
+- Dev Containers 用の devcontainer CLI と VS Code は入れていない。後から入れても Docker 側の設定は追加しなくてよい。
+
+参考:
+
+- [Colima FAQ](https://github.com/abiosoft/colima/blob/main/docs/FAQ.md) — 設定ディレクトリの決まり方、テンプレート
+- [chezmoi: Manage part, but not all, of a file](https://www.chezmoi.io/user-guide/manage-different-types-of-file/#manage-part-but-not-all-of-a-file) — `modify_` スクリプト
+- [Testcontainers: Supported Docker environments](https://java.testcontainers.org/supported_docker_environment/) — Colima での設定
+- [VS Code: Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers)
+
 ## OS 専用のスクリプト
 
 特定の OS でだけ動かすスクリプトは、chezmoi 公式ドキュメントの方法に従い、
