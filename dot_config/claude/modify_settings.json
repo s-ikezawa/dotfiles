@@ -1,0 +1,16 @@
+#!/bin/bash
+# Claude Code は settings.json を自分で書き換える（/config・/model・/tui などで保存する）。
+# ファイル丸ごとは管理せず、ここで指定したキーだけを既存の内容にマージする。
+set -euo pipefail
+
+current=$(cat)
+[ -n "$current" ] || current='{}'
+
+# Claude Code と同じ書き方（2 スペースでインデントし、末尾に改行を付ける）で出す。揃えないと
+# Claude Code が書き換えるたびに、中身は同じでも chezmoi status に差分として出る。
+printf '%s\n' "$current" | /usr/bin/jq '
+  # 表示方式を classic（"default"）にする。fullscreen は代替画面に描くので、会話がターミナルの
+  # スクロールバックに残らず、Rex のコピーモードや Cmd+F で過去の会話をさかのぼれない。
+  # /tui fullscreen で切り替えても、次の chezmoi apply で戻る。
+  .tui = "default"
+'
