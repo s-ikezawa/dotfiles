@@ -158,6 +158,21 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 - [VS Code: Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers)
 - [1Password: Get started with 1Password for SSH](https://developer.1password.com/docs/ssh/get-started/) — SSH エージェントと `SSH_AUTH_SOCK`
 
+## SSH の鍵（1Password）
+
+SSH の鍵は 1Password の Main 保管庫に「SSH 鍵」のアイテムとして置き、1Password の SSH エージェントで使う。
+1Password の設定で SSH エージェントを有効にしておく。
+
+| ファイル | 内容 |
+| --- | --- |
+| `~/.config/1Password/ssh/agent.toml` | エージェントが使う鍵を Main 保管庫のものにする（無いと Personal / Private 保管庫の鍵しか使われない） |
+
+エージェントに鍵が 1 つも無いと、ssh は 1Password の認証画面を出さずに `Permission denied (publickey)` で失敗する。
+
+参考:
+
+- [1Password: SSH agent config file](https://developer.1password.com/docs/ssh/agent/config/) — `agent.toml` の書き方
+
 ## OS 専用のスクリプト
 
 特定の OS でだけ動かすスクリプトは、chezmoi 公式ドキュメントの方法に従い、
