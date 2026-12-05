@@ -19,7 +19,7 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 
 | 順 | 段階 | スクリプト | 内容 | 対象 OS |
 | --- | --- | --- | --- | --- |
-| 1 | 配置前 | `run_once_before_01-homebrew-darwin.sh.tmpl` | [Homebrew](https://docs.brew.sh/Installation) をインストール | macOS |
+| 1 | 配置前 | `run_once_before_01-homebrew.sh.tmpl` | [Homebrew](https://docs.brew.sh/Installation) をインストール | macOS |
 | 2 | 配置 | — | dotfiles をホームディレクトリに配置 | |
 
 - `run_once_` は一度成功すると、スクリプトの中身が変わるまで再実行されない。
@@ -52,9 +52,7 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 シェバンを `if` の外に置くと、他の OS でもシェバンだけのスクリプトが実行されてしまうので注意する。
 条件の OS 名は `.chezmoi.os` の値（`darwin` / `linux` / `windows`）を使う。
 
-どの OS 向けかが一覧で分かるよう、このリポジトリではファイル名の末尾（`.sh` の直前）にも
-`-<OS>` を付ける（例: `run_once_before_01-homebrew-darwin.sh.tmpl`）。
-これは chezmoi の機能ではなく目印で、実行するかどうかは中の `if` で決まる。
+どの OS で実行されるかは、上の「適用される順番」の表の「対象 OS」の列にまとめる。
 
 参考（chezmoi 公式ドキュメント）:
 
