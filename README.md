@@ -4,6 +4,9 @@ chezmoi + homebrewで管理しているdotfiles
 
 ## インストール
 
+**実行する前に、App Store に Apple アカウントでサインインしておく。** Xcode を App Store（mas）から入れるため。
+サインインしていないと Xcode のインストールで止まるので、サインインしてから `chezmoi apply` をやり直す。
+
 ```bash
 bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/install.sh)"
 ```
@@ -24,6 +27,7 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 | 3 | 配置前 | `run_once_before_03-claude-code.sh.tmpl` | [Claude Code](https://code.claude.com/docs/en/setup) をインストール（設定の置き場所は `~/.config/claude`） | 共通 |
 | 4 | 配置前 | `run_once_before_04-rosetta.sh.tmpl` | [Rosetta](https://support.apple.com/en-us/102527) をインストール（Colima で amd64 のイメージを速く動かすため） | macOS（Apple Silicon） |
 | 5 | 配置 | — | dotfiles をホームディレクトリに配置 | |
+| 6 | 配置後 | `run_onchange_after_01-mise-bootstrap.sh.tmpl` | mise の `[tools]` → App Store のアプリ（Xcode。ライセンスへの同意と初回セットアップも行う）→ Homebrew のパッケージと macOS の設定（`mise bootstrap`）。`conf.d` を変えると再実行される | 共通（App Store と Xcode は macOS） |
 
 - `run_once_` は一度成功すると、スクリプトの中身が変わるまで再実行されない。
 - `run_onchange_` は中身（テンプレートを展開した結果）が変わったときに再実行される。
@@ -49,6 +53,10 @@ mise の設定は `~/.config/mise/conf.d/` に用途ごとに分けて置く。m
 | `30-macos.toml` | macOS の設定（`[bootstrap.macos.defaults]`） |
 | `40-tasks.toml` | タスク（`mise run up` でまとめて更新） |
 
+`~/.config/mise/miserc.toml` では、このリポジトリの `dot_config/mise/`（配置前のソース）を mise に読ませないようにしている。
+mise は今いるフォルダから親へ `mise/conf.d/*.toml` を探すので、リポジトリの `dot_config/` の下に cd すると
+ソースの設定を拾い、trust を求められてエラーになるため。
+
 `~/.config/mise/config.toml` は置かない。`mise use -g` などを実行すると `config.toml` が作られるが、
 そこに書かれたものは chezmoi の管理外になるので、残したいものは `conf.d/` のファイルに書き写す。
 
@@ -59,6 +67,8 @@ mise の設定は `~/.config/mise/conf.d/` に用途ごとに分けて置く。m
 - [Bootstrap: Packages](https://mise.jdx.dev/bootstrap/packages/) — `[bootstrap.packages]`（`brew:` / `brew-cask:` / `mas:`）
 - [Bootstrap: macOS defaults](https://mise.jdx.dev/bootstrap/macos-defaults.html) — `[bootstrap.macos.defaults]`
 - [Tasks](https://mise.jdx.dev/tasks/) — `[tasks]`
+- [Bootstrap: Packages / mas](https://mise.jdx.dev/bootstrap/packages/mas.html) — App Store のアプリ。サインインが必要で、Xcode のライセンスへの同意はしない
+- [Configuration: .miserc.toml](https://mise.jdx.dev/configuration.html) — `ignored_config_paths`
 
 ## zsh の設定ファイル
 
