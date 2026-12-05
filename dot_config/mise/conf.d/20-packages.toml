@@ -60,6 +60,9 @@
 # 永続セッション付きのターミナルマルチプレクサ（Rex）。macOS 15 以降が必要。
 # formula の rex は別物なので、cask の rex-app を入れる
 "brew-cask:rex-app" = { os = "macos" }
+# スクリーンショット・画面録画（Snapzy）。矢印や文字を書き込み、秘密の情報をぼかしてから Claude Code に貼れる。
+# 無料のオープンソース（BSD 3-Clause）。macOS の shift+cmd+3/4/5 は 30-macos.toml で無効にし、Snapzy に任せる
+"brew-cask:snapzy" = { os = "macos" }
 
 # ---------------------------------------------------------------------------
 # フォント

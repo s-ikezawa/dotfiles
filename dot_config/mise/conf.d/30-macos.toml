@@ -66,6 +66,14 @@ StageManagerHideWidgets = true                  # ウィジェット表示 > ス
 [bootstrap.macos.defaults."com.apple.screencapture"]
 disable-shadow = true                           # ウィンドウを撮ったときに周りの影を付けない
 
+# macOS のスクリーンショットのショートカット（shift+cmd+3/4/5 と、ctrl を足したクリップボード版）を無効にし、
+# 同じキーを Snapzy（20-packages.toml）に渡す。キーボードショートカットは com.apple.symbolichotkeys の
+# AppleSymbolicHotKeys（dict）にあり、mise の defaults は dict を書けないので、下の post-defaults で書く。
+#   28: shift+cmd+3  29: ctrl+shift+cmd+3  30: shift+cmd+4  31: ctrl+shift+cmd+4  184: shift+cmd+5
+# parameters は（文字コード, キーコード, 修飾キー）で、既定の割り当てのまま enabled だけを false にする。
+# 値は XML で書く。{ enabled = 0; ... } の書き方では 0 が文字列になり、macOS に無視される（macOS 27.2 で確認）。
+# activateSettings -u で、ログアウトしなくても反映される。
+
 # スクリーンショットの保存先を作って設定し、変更を反映する。
 # mise はアプリを kill しない方針なので、反映は自前で行う。スクリーンショットの設定は SystemUIServer が読む。
 # killall は対象が居ないと 1 を返すため || true が必須。
@@ -75,4 +83,11 @@ run = """
 mkdir -p "$HOME/Pictures/Screenshots"
 defaults write com.apple.screencapture location -string "$HOME/Pictures/Screenshots"
 killall Finder Dock WindowManager SystemUIServer 2>/dev/null || true
+
+for hotkey in '28 51 20 1179648' '29 51 20 1441792' '30 52 21 1179648' '31 52 21 1441792' '184 53 23 1179648'; do
+  set -- $hotkey   # フックは sh で動く（<<< が使えない）ので、set -- で分ける
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
+    "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$4</integer></array><key>type</key><string>standard</string></dict></dict>"
+done
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 """

@@ -324,6 +324,38 @@ Remote Control（Settings → General）をオンにしておく必要がある�
 - [Actions](https://www.superlogical.com/rex/docs/customize/actions) — `rex.action` で自分のアクションを作る
 - [Lua API](https://www.superlogical.com/rex/docs/reference/lua) — `rex.session.new_layer`（浮かぶペイン）と `rex.layout.block`
 
+## スクリーンショット（Snapzy）
+
+スクリーンショットと画面録画は Snapzy（`20-packages.toml` の cask）で撮る。矢印や文字を書き込み、秘密の情報をぼかしてから
+Claude Code に貼れる。撮るとファイルの保存（`~/Pictures/Screenshots`）とクリップボードへのコピーの両方を行うので、
+そのまま Claude Code で `ctrl+v`（`cmd+v` ではない）を押すと貼れる。
+
+| キー | 動作 |
+| --- | --- |
+| `shift+cmd+3` | 画面全体を撮る |
+| `shift+cmd+4` | 範囲を選んで撮る（選んでいる途中で `A` を押すとアプリのウィンドウを撮る） |
+| `ctrl+shift+cmd+4` | 前回と同じ範囲をもう一度撮る（macOS の「クリップボードへ撮る」ではない） |
+| `shift+cmd+5` | 画面を録画する |
+| `shift+cmd+6` | スクロールしながら長い範囲を 1 枚に撮る |
+| `shift+cmd+7` | 範囲を選び、その場で書き込んでから撮る |
+| `shift+cmd+9` | 手前のウィンドウを撮る |
+
+macOS の同じキー（`shift+cmd+3/4/5` と、`ctrl` を足したもの）は `30-macos.toml` の post-defaults で無効にしている。
+`com.apple.symbolichotkeys` の値は XML で書く（`{ enabled = 0; }` と書くと 0 が文字列になり、macOS に無視される）。
+`activateSettings -u` で反映されるので、ログアウトは要らない。
+
+設定は `~/.config/snapzy/config.toml`。Snapzy は設定画面で変えるたびにこのファイルを書き直すので、
+変えたら `chezmoi re-add ~/.config/snapzy/config.toml` で取り込む（ファイルに書いたコメントは消えるので書かない）。
+ファイルを直接書き換えたときは、Snapzy の次の起動時に読み込まれる。
+
+新しい Mac では次を画面で行う。
+
+1. Snapzy を起動し、画面収録の権限を許可する
+2. Settings → Advanced → Backup で `~/.config/snapzy` へのアクセスを許可する（無いと config.toml を読み書きできない）
+3. ショートカットが効かないときは、設定画面でショートカットを有効にする（最初の起動で macOS のキーとぶつかると無効になることがある）
+
+参考: [Snapzy](https://github.com/duongductrong/Snapzy)、[Snapzy の設定ファイル](https://github.com/duongductrong/Snapzy/blob/master/docs/CONFIGURATION.md)
+
 ## Git の設定
 
 `~/.config/git/config` には ghq の設定（`ghq.root = ~/Projects`）だけを書く。ghq はリポジトリを
