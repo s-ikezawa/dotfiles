@@ -86,6 +86,7 @@ GNU 版を BSD 版より前に置くのは、Claude Code などが Linux 向け�
 コマンドを実行しても動くようにするため。gnubin は `opt/*` でまとめて拾わず、使う formula だけを列挙する
 （依存で入った GNU libtool が Apple の `libtool` を隠して、ビルドが壊れるのを防ぐ）。
 GNU 版を追加するときは、`20-packages.toml` と `_zsh_setup_path` の両方に足す。
+Claude Code には `~/.config/claude/CLAUDE.md` で「GNU 形式で書く」と伝えている（GNU 版を足したらここの一覧も直す）。
 
 macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に置いたパスを末尾へ回してしまう。
 ログインシェルでは `.zprofile` がその後に読まれるので、そこで `_zsh_setup_path` を呼び直して順序を戻す。
