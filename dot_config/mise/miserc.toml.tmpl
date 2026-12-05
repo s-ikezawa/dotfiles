@@ -1,0 +1,14 @@
+# mise が設定ファイルを探す前に読む設定（https://mise.jdx.dev/configuration.html の .miserc.toml）。
+#
+# この dotfiles のリポジトリにある dot_config/mise/conf.d/*.toml（配置前のソース）を、mise が
+# プロジェクトの設定として読まないようにする。mise は今いるフォルダから親へ mise/conf.d/*.toml を探すので、
+# dot_config の下に cd すると拾われ、tasks や hooks を含む設定は trust を求められてエラーになり、
+# その間 mise のツールが使えなくなる。
+# 対象は chezmoi のソースと、編集用に clone しているこのリポジトリ。
+ignored_config_paths = [
+  {{ joinPath .chezmoi.sourceDir "dot_config/mise" | quote }},
+{{- $clone := joinPath .chezmoi.homeDir "Projects/github.com/s-ikezawa/dotfiles" }}
+{{- if ne $clone .chezmoi.sourceDir }}
+  {{ joinPath $clone "dot_config/mise" | quote }},
+{{- end }}
+]

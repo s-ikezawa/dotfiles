@@ -4,6 +4,9 @@ chezmoi + homebrewで管理しているdotfiles
 
 ## インストール
 
+**実行する前に、App Store に Apple アカウントでサインインしておく。** Xcode を App Store（mas）から入れるため。
+サインインしていないと Xcode のインストールで止まるので、サインインしてから `chezmoi apply` をやり直す。
+
 ```bash
 bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/install.sh)"
 ```
@@ -22,7 +25,9 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 | 1 | 配置前 | `run_once_before_01-homebrew.sh.tmpl` | [Homebrew](https://docs.brew.sh/Installation) をインストール | macOS |
 | 2 | 配置前 | `run_once_before_02-mise.sh.tmpl` | [mise](https://mise.jdx.dev/installing-mise.html) をインストール（`~/.local/bin/mise`） | 共通 |
 | 3 | 配置前 | `run_once_before_03-claude-code.sh.tmpl` | [Claude Code](https://code.claude.com/docs/en/setup) をインストール（設定の置き場所は `~/.config/claude`） | 共通 |
-| 4 | 配置 | — | dotfiles をホームディレクトリに配置 | |
+| 4 | 配置前 | `run_once_before_04-rosetta.sh.tmpl` | [Rosetta](https://support.apple.com/en-us/102527) をインストール（Colima で amd64 のイメージを速く動かすため） | macOS（Apple Silicon） |
+| 5 | 配置 | — | dotfiles をホームディレクトリに配置 | |
+| 6 | 配置後 | `run_onchange_after_01-mise-bootstrap.sh.tmpl` | mise の `[tools]` → App Store のアプリ（Xcode。ライセンスへの同意と初回セットアップも行う）→ Homebrew のパッケージと macOS の設定（`mise bootstrap`）。`conf.d` を変えると再実行される | 共通（App Store と Xcode は macOS） |
 
 - `run_once_` は一度成功すると、スクリプトの中身が変わるまで再実行されない。
 - `run_onchange_` は中身（テンプレートを展開した結果）が変わったときに再実行される。
@@ -36,6 +41,35 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 - [.chezmoiscripts/](https://www.chezmoi.io/reference/special-directories/chezmoiscripts/) — ホームディレクトリに何も作らずにスクリプトを置く場所
 - [.chezmoitemplates/](https://www.chezmoi.io/reference/special-directories/chezmoitemplates/) — `{{ template "..." }}` で読み込む共通テンプレートの置き場所
 
+## mise の設定ファイル
+
+mise の設定は `~/.config/mise/conf.d/` に用途ごとに分けて置く。mise は `conf.d/*.toml` を名前順に読む。
+
+| ファイル | 内容 |
+| --- | --- |
+| `00-settings.toml` | mise 本体の設定（GitHub API のトークンを gh から取る） |
+| `10-tools.toml` | mise で入れる CLI（`[tools]`） |
+| `20-packages.toml` | Homebrew・App Store で入れるもの（`[bootstrap.packages]`。macOS のみ） |
+| `30-macos.toml` | macOS の設定（`[bootstrap.macos.defaults]`） |
+| `40-tasks.toml` | タスク（`mise run up` でまとめて更新） |
+
+`~/.config/mise/miserc.toml` では、このリポジトリの `dot_config/mise/`（配置前のソース）を mise に読ませないようにしている。
+mise は今いるフォルダから親へ `mise/conf.d/*.toml` を探すので、リポジトリの `dot_config/` の下に cd すると
+ソースの設定を拾い、trust を求められてエラーになるため。
+
+`~/.config/mise/config.toml` は置かない。`mise use -g` などを実行すると `config.toml` が作られるが、
+そこに書かれたものは chezmoi の管理外になるので、残したいものは `conf.d/` のファイルに書き写す。
+
+参考（mise 公式ドキュメント）:
+
+- [Configuration: Split config with conf.d](https://mise.jdx.dev/configuration.html) — `conf.d` の読み込み順
+- [Dev tools](https://mise.jdx.dev/dev-tools/) — `[tools]`
+- [Bootstrap: Packages](https://mise.jdx.dev/bootstrap/packages/) — `[bootstrap.packages]`（`brew:` / `brew-cask:` / `mas:`）
+- [Bootstrap: macOS defaults](https://mise.jdx.dev/bootstrap/macos-defaults.html) — `[bootstrap.macos.defaults]`
+- [Tasks](https://mise.jdx.dev/tasks/) — `[tasks]`
+- [Bootstrap: Packages / mas](https://mise.jdx.dev/bootstrap/packages/mas.html) — App Store のアプリ。サインインが必要で、Xcode のライセンスへの同意はしない
+- [Configuration: .miserc.toml](https://mise.jdx.dev/configuration.html) — `ignored_config_paths`
+
 ## zsh の設定ファイル
 
 zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.config/zsh`）。
@@ -43,11 +77,30 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
+| `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
 `/etc/zshenv` で `ZDOTDIR` を設定している Mac でも、していない Mac でも、
 最終的に `~/.config/zsh/.zshenv` が読まれるようにこの 2 段構えにしている。
+
+PATH は次の順に並べる（`.zshenv` の `_zsh_setup_path`）。
+
+1. `~/.local/bin`（mise・Claude Code などのインストーラーが入れる場所）
+2. `~/.local/share/mise/shims`（mise で入れたツール。`mise activate` しなくても使える）
+3. GNU 版コマンドの gnubin（coreutils・findutils・gnu-sed・grep・gawk・gnu-tar・make）
+4. keg-only の DB クライアント（libpq・mysql-client）
+5. `/opt/homebrew/bin`・`/opt/homebrew/sbin`
+6. システムの PATH
+
+GNU 版を BSD 版より前に置くのは、Claude Code などが Linux 向けの書き方（`sed -i`、`date -d` など）で
+コマンドを実行しても動くようにするため。gnubin は `opt/*` でまとめて拾わず、使う formula だけを列挙する
+（依存で入った GNU libtool が Apple の `libtool` を隠して、ビルドが壊れるのを防ぐ）。
+GNU 版を追加するときは、`20-packages.toml` と `_zsh_setup_path` の両方に足す。
+Claude Code には `~/.config/claude/CLAUDE.md` で「GNU 形式で書く」と伝えている（GNU 版を足したらここの一覧も直す）。
+
+macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に置いたパスを末尾へ回してしまう。
+ログインシェルでは `.zprofile` がその後に読まれるので、そこで `_zsh_setup_path` を呼び直して順序を戻す。
 
 `CLAUDE_CONFIG_DIR` は Claude Code の設定・履歴などの置き場所（既定は `~/.claude` と `~/.claude.json`）を
 `~/.config/claude` に変える。`run_once_before_03-claude-code` でインストールするときも同じ値を指定しているので、
@@ -56,8 +109,37 @@ zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みな�
 参考:
 
 - [zsh: Startup/Shutdown Files](https://zsh.sourceforge.io/Doc/Release/Files.html) — `ZDOTDIR` と設定ファイルを読む順番
+- [Homebrew: FAQ（keg-only）](https://docs.brew.sh/FAQ#what-does-keg-only-mean) — keg-only の formula が PATH に入らない理由
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
 - [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明
+- [psql](https://www.postgresql.org/docs/current/app-psql.html) — `PSQL_HISTORY`
+- [mysql Client Logging](https://dev.mysql.com/doc/refman/8.4/en/mysql-logging.html) — `MYSQL_HISTFILE`
+
+## Docker（macOS）
+
+Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`colima start` で起動する）。
+
+| ファイル | 内容 |
+| --- | --- |
+| `~/.config/zsh/.zshenv` | `DOCKER_CONFIG`（`~/.config/docker`）、`DOCKER_HOST`（Colima のソケット）、`TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` |
+| `~/.config/docker/config.json` | `modify_private_config.json` で、Homebrew の compose・buildx の場所（`cliPluginsExtraDirs`）と、認証情報をキーチェーンに置く設定（`credsStore`）だけをマージする。ほかのキーは Docker が書き換えるので管理しない |
+| `~/.config/colima/_templates/default.yaml` | 新しく作る VM の既定値（CPU とメモリはホストの半分、vz・virtiofs・Rosetta） |
+
+- Colima は `~/.colima` が無ければ `~/.config/colima` を使う。`~/.colima` ができると `DOCKER_HOST` の指す先がずれるので、
+  `brew services start colima` は使わない（`XDG_CONFIG_HOME` が渡らず `~/.colima` が作られる）。
+- `DOCKER_HOST` などは zsh から起動したプロセスと、ログインシェルの環境を読み込むアプリ（VS Code など）にだけ渡る。
+- Testcontainers は `DOCKER_HOST` と `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` で Colima につながる。
+- Dev Containers 用の devcontainer CLI と VS Code は入れていない。後から入れても Docker 側の設定は追加しなくてよい。
+- `SSH_AUTH_SOCK` を 1Password の SSH エージェントに向けているので、ssh と Dev Containers のコンテナの中の git が
+  1Password の鍵を使える。1Password の設定で SSH エージェントを有効にしておく（1Password が起動していなければ何もしない）。
+
+参考:
+
+- [Colima FAQ](https://github.com/abiosoft/colima/blob/main/docs/FAQ.md) — 設定ディレクトリの決まり方、テンプレート
+- [chezmoi: Manage part, but not all, of a file](https://www.chezmoi.io/user-guide/manage-different-types-of-file/#manage-part-but-not-all-of-a-file) — `modify_` スクリプト
+- [Testcontainers: Supported Docker environments](https://java.testcontainers.org/supported_docker_environment/) — Colima での設定
+- [VS Code: Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers)
+- [1Password: Get started with 1Password for SSH](https://developer.1password.com/docs/ssh/get-started/) — SSH エージェントと `SSH_AUTH_SOCK`
 
 ## OS 専用のスクリプト
 

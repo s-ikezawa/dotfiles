@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+{{ template "lib.sh" }}
+
+# mise の設定（conf.d）のハッシュを埋め込んで、設定を変えたときだけ再実行させる。
+{{ range (glob (joinPath .chezmoi.sourceDir "dot_config/mise/conf.d/*.toml")) -}}
+# {{ base . }}: {{ include . | sha256sum }}
+{{ end -}}
+
+command -v mise >/dev/null 2>&1 || { echo "mise が見つかりません（run_once_before_02-mise が失敗している）" >&2; exit 1; }
+
+# [tools] を先に入れる。mise bootstrap は [tools] より先にパッケージを入れるので、任せると新しい Mac では
+# mas（[tools] で入れる）がまだ無く、App Store のアプリ（Xcode）が飛ばされる。
+# gh がまだ無いと 00-settings.toml の credential_command は失敗するが、mise は匿名で続ける。
+log "mise install"
+mise install
+
+{{ if eq .chezmoi.os "darwin" -}}
+# pkg のインストーラーを使う cask（karabiner-elements など）や mas は途中で sudo を呼ぶが、mise が出力を
+# 取り込むので、パスワードを聞かれても何の入力か分からない。先に認証し、終わるまで延長しておく。
+# run_onchange なので、mise の設定を変えたときにだけ聞かれる。
+ensure_sudo "Homebrew の cask と App Store アプリのインストールに必要"
+
+# App Store のアプリ（Xcode）を先に入れる。mas は App Store にサインインしていないと失敗し、
+# mas 7 にはサインインやその確認をするコマンドが無いので、失敗したら手順を出して止める。
+# このスクリプトは成功扱いにならないので、サインインしてから chezmoi apply すればやり直される。
+# dry-run は入れるものがあると `mas install <id>` を標準出力に出し、無ければ何も出さない。
+if [[ -n "$(mise bootstrap packages apply --dry-run --manager mas 2>/dev/null || true)" ]]; then
+  log "App Store のアプリをインストール"
+  if ! mise bootstrap packages apply --manager mas --yes; then
+    echo "App Store のアプリを入れられませんでした。App Store に Apple アカウントでサインインしてから、chezmoi apply をやり直してください。" >&2
+    exit 1
+  fi
+fi
+
+# Xcode のライセンスに同意し、初回のセットアップ（追加コンポーネントの導入）を済ませる。mise は Xcode を
+# 入れてもこれをしない。同意していない Xcode があると、下の mise bootstrap が変更履歴の git リポジトリを
+# 開けずに失敗する。sudo の下で DEVELOPER_DIR を渡すため env を挟む。
+xcode_dev=/Applications/Xcode.app/Contents/Developer
+if [[ -d $xcode_dev ]]; then
+  if ! DEVELOPER_DIR=$xcode_dev /usr/bin/xcodebuild -license check >/dev/null 2>&1; then
+    log "Xcode のライセンスに同意"
+    sudo /usr/bin/env DEVELOPER_DIR=$xcode_dev /usr/bin/xcodebuild -license accept
+  fi
+  if ! DEVELOPER_DIR=$xcode_dev /usr/bin/xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1; then
+    log "Xcode の初回セットアップ"
+    sudo /usr/bin/env DEVELOPER_DIR=$xcode_dev /usr/bin/xcodebuild -runFirstLaunch
+  fi
+fi
+{{ end -}}
+
+# [bootstrap.packages]（Homebrew など。os キーで OS ごとに絞られる）と、macOS の設定（30-macos.toml）。
+# mise bootstrap はこの順に適用し、post-defaults などのフックも呼ぶ。
+log "mise bootstrap --only packages,macos-defaults"
+mise bootstrap --only packages,macos-defaults --yes
