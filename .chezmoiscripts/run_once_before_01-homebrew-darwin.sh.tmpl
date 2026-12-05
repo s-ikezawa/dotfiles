@@ -1,3 +1,4 @@
+{{ if eq .chezmoi.os "darwin" -}}
 #!/usr/bin/env bash
 {{ template "lib.sh" }}
 
@@ -16,3 +17,4 @@ else
   load_brew || { echo "brew を PATH に載せられませんでした" >&2; exit 1; }
   log "Homebrew: $(brew --version | head -n1)"
 fi
+{{ end -}}

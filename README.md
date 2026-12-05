@@ -36,28 +36,28 @@ bash -c "$(curl -fsLS https://raw.githubusercontent.com/s-ikezawa/dotfiles/main/
 
 ## OS 専用のスクリプト
 
-特定の OS でだけ動かすスクリプトは、ファイル名の末尾（`.sh` の直前）に `-<OS>` を付ける。
+特定の OS でだけ動かすスクリプトは、chezmoi 公式ドキュメントの方法に従い、
+ファイル全体（シェバンの行も含む）をテンプレートの `if` で囲む。
 
+```bash
+{{ if eq .chezmoi.os "darwin" -}}
+#!/usr/bin/env bash
+{{ template "lib.sh" }}
+
+# macOS だけで実行する処理
+{{ end -}}
 ```
-.chezmoiscripts/run_once_before_01-homebrew-darwin.sh.tmpl   # macOS だけで実行
-.chezmoiscripts/run_once_before_02-xxx-linux.sh.tmpl         # Linux だけで実行
-.chezmoiscripts/run_once_before_03-xxx.sh.tmpl               # すべての OS で実行
-```
 
-chezmoi 自体にはファイル名で OS を判定する機能は無いため、`.chezmoiignore` で
-他の OS 用のスクリプトを除外して実現している。OS 名は `.chezmoi.os` の値
-（`darwin` / `linux` / `windows`）に合わせる。
+他の OS ではテンプレートの展開結果が空になり、chezmoi は空のスクリプトを実行しない。
+シェバンを `if` の外に置くと、他の OS でもシェバンだけのスクリプトが実行されてしまうので注意する。
+条件の OS 名は `.chezmoi.os` の値（`darwin` / `linux` / `windows`）を使う。
 
-- 新しい OS を対象に加えるときは、`.chezmoiignore` にその OS の除外ルールも足す。
-- `.chezmoiscripts/darwin/` のようにフォルダで分けないのは、実行順がフォルダを含めた
-  パスの順になり、番号どおりに並ばなくなるため。
-- 公式ドキュメントでは、スクリプト全体を `{{ if eq .chezmoi.os "darwin" }}` で囲む方法が
-  紹介されている（テンプレートの展開結果が空のスクリプトは実行されない）。
-  このリポジトリでは、どの OS 向けかをファイル名で一目で分かるようにするため
-  `.chezmoiignore` の方法を使っている。
+どの OS 向けかが一覧で分かるよう、このリポジトリではファイル名の末尾（`.sh` の直前）にも
+`-<OS>` を付ける（例: `run_once_before_01-homebrew-darwin.sh.tmpl`）。
+これは chezmoi の機能ではなく目印で、実行するかどうかは中の `if` で決まる。
 
 参考（chezmoi 公式ドキュメント）:
 
-- [.chezmoiignore](https://www.chezmoi.io/reference/special-files/chezmoiignore/) — テンプレートとして解釈されるので、マシンごとに除外するものを変えられる
+- [Use scripts to perform actions: Install packages with scripts](https://www.chezmoi.io/user-guide/use-scripts-to-perform-actions/#install-packages-with-scripts) — OS ごとにスクリプトの中身を変える例
 - [Manage machine-to-machine differences](https://www.chezmoi.io/user-guide/manage-machine-to-machine-differences/) — OS などマシンごとの違いの扱い方
 - [Template variables](https://www.chezmoi.io/reference/templates/variables/) — `.chezmoi.os` などテンプレートで使える変数
