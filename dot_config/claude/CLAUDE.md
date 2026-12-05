@@ -14,6 +14,6 @@
   - findutils: find・xargs
   - grep: grep・egrep・fgrep
   - diffutils: diff・cmp
-- コマンドは macOS 向けの BSD 形式ではなく GNU 形式で書く。
+- コマンドは GNU 形式で書く。
   - `sed -i 's/a/b/' file`（BSD 形式の `sed -i '' ...` は失敗する）
   - `date -d`・`stat -c`・`readlink -f`
