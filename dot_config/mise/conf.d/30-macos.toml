@@ -1,11 +1,11 @@
 # macOS の設定（defaults write）。`mise bootstrap` で適用される。
 # https://mise.jdx.dev/bootstrap/macos-defaults.html
 #
-# 値の型はそのまま plist の型になる（int / bool / string / float）。
-# array / dict / date / data は警告付きでスキップされるため書かない。
-# `defaults -currentHost` と sudo が要るシステムドメインも非対応。
+# 値の型はそのまま plist の型になる（bool / int / float / string / 配列 / テーブル → dict）。
+# 配列と dict は値全体を置き換えるので、dict の一部だけ変えるときは下の defaults_entries の path を使う。
+# 以前の [bootstrap.macos.defaults] は古い書き方（mise 2027.5.0 から警告、2028.5.0 で読まれなくなる）。
 
-[bootstrap.macos.defaults.NSGlobalDomain]
+[bootstrap.settings.macos.defaults.NSGlobalDomain]
 KeyRepeat = 1                                 # キーリピートの間隔を最速に
 InitialKeyRepeat = 10                         # リピート開始までを最短に
 AppleKeyboardUIMode = 3                       # Tab で全てのコントロール間を移動
@@ -16,10 +16,10 @@ NSAutomaticQuoteSubstitutionEnabled = false   # スマート引用符
 NSAutomaticDashSubstitutionEnabled = false    # スマートダッシュ
 NSAutomaticPeriodSubstitutionEnabled = false  # ピリオドの自動入力
 
-[bootstrap.macos.defaults."com.apple.inputmethod.Kotoeri"]
+[bootstrap.settings.macos.defaults."com.apple.inputmethod.Kotoeri"]
 JIMPrefLiveConversionKey = false  # ライブ変換を無効化
 
-[bootstrap.macos.defaults."com.apple.finder"]
+[bootstrap.settings.macos.defaults."com.apple.finder"]
 AppleShowAllFiles = true       # 隠しファイルを表示
 ShowPathbar = true             # 下にパスバー（今いるフォルダまでの道筋）を出す
 ShowStatusBar = true           # 下にステータスバー（項目数と空き容量）を出す
@@ -27,11 +27,11 @@ NewWindowTarget = "PfHm"       # 新しいウィンドウではホームを開�
 FXDefaultSearchScope = "SCcf"  # 検索は Mac 全体でなく、今いるフォルダの中から探す
 
 # ネットワークドライブと USB メモリには .DS_Store を作らない（ほかの人や Windows から見えて邪魔になるため）
-[bootstrap.macos.defaults."com.apple.desktopservices"]
+[bootstrap.settings.macos.defaults."com.apple.desktopservices"]
 DSDontWriteNetworkStores = true
 DSDontWriteUSBStores = true
 
-[bootstrap.macos.defaults."com.apple.dock"]
+[bootstrap.settings.macos.defaults."com.apple.dock"]
 tilesize = 16                   # サイズを最小に
 magnification = false           # 拡大をオフ
 orientation = "left"            # 位置を左に
@@ -39,7 +39,7 @@ minimize-to-application = true  # ウインドウをアプリケーションア�
 autohide = true                 # 自動で表示・非表示をオン
 show-recents = false            # 最近使用したアプリを表示しない
 
-[bootstrap.macos.defaults."com.apple.WindowManager"]
+[bootstrap.settings.macos.defaults."com.apple.WindowManager"]
 StandardHideDesktopIcons = true           # 項目を表示 > デスクトップをオフ
 HideDesktop = true                        # 項目を表示 > ステージマネージャ使用時にをオフ
 EnableStandardClickToShowDesktop = false  # 壁紙クリックでのデスクトップ表示を限定
@@ -53,7 +53,7 @@ StageManagerHideWidgets = true            # ウィジェット表示 > ステー
 # サイズは plist では float なので、15 でなく 15.0 と書く（int で書くと型が変わる）。
 # 下の post-defaults では Rex を再起動しない（chezmoi apply を Rex の中で実行していると止まるため）ので、
 # 変えたら Rex を開き直すと反映される。
-[bootstrap.macos.defaults."com.superlogical.rex"]
+[bootstrap.settings.macos.defaults."com.superlogical.rex"]
 "Workspace.terminalFontName" = "UDEV Gothic 35NFLG"
 "Workspace.terminalFontPointSize" = 15.0
 # Remote Control（Settings → General）をオンにし、CLI（rex -C <client> do ...）からアプリのアクションを
@@ -63,18 +63,47 @@ StageManagerHideWidgets = true            # ウィジェット表示 > ステー
 # スクリーンショットの保存先（location）はデスクトップでなく ~/Pictures/Screenshots にする。
 # 値には絶対パスが要るが、~ は展開されず、mise のテンプレート（{{ env.HOME }}）もここでは展開されない
 # （mise 2026.11.4 で確認）。そこで下の post-defaults でフォルダを作るときに $HOME を使って書く。
-[bootstrap.macos.defaults."com.apple.screencapture"]
+[bootstrap.settings.macos.defaults."com.apple.screencapture"]
 disable-shadow = true  # ウィンドウを撮ったときに周りの影を付けない
 
 # macOS のスクリーンショットのショートカット（shift+cmd+3/4/5 と、ctrl を足したクリップボード版）を無効にし、
 # 同じキーを Snapzy（20-packages.toml）に渡す。キーボードショートカットは com.apple.symbolichotkeys の
-# AppleSymbolicHotKeys（dict）にあり、mise の defaults は dict を書けないので、下の post-defaults で書く。
+# AppleSymbolicHotKeys（番号ごとの dict）にある。path で番号を選び、ほかのショートカットは残す。
+# 割り当てたキー（value）はそのままにし、enabled だけを false にする。
 #   28: shift+cmd+3  29: ctrl+shift+cmd+3  30: shift+cmd+4  31: ctrl+shift+cmd+4  184: shift+cmd+5
-# parameters は（文字コード, キーコード, 修飾キー）で、既定の割り当てのまま enabled だけを false にする。
-# 値は XML で書く。{ enabled = 0; ... } の書き方では 0 が文字列になり、macOS に無視される（macOS 27.2 で確認）。
-# activateSettings -u で、ログアウトしなくても反映される。
+# 下の post-defaults の activateSettings -u で、ログアウトしなくても反映される。
 
-# スクリーンショットの保存先を作って設定し、変更を反映する。
+[[bootstrap.settings.macos.defaults_entries]]  # shift+cmd+3
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["28", "enabled"]
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]  # ctrl+shift+cmd+3
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["29", "enabled"]
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]  # shift+cmd+4
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["30", "enabled"]
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]  # ctrl+shift+cmd+4
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["31", "enabled"]
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]  # shift+cmd+5
+domain = "com.apple.symbolichotkeys"
+key = "AppleSymbolicHotKeys"
+path = ["184", "enabled"]
+value = false
+
+# スクリーンショットの保存先を作って設定し、変更を反映する（上のショートカットも含む）。
 # mise はアプリを kill しない方針なので、反映は自前で行う。スクリーンショットの設定は SystemUIServer が読む。
 # killall は対象が居ないと 1 を返すため || true が必須。
 # フックは毎回走るが、mkdir -p も defaults write も何度やっても同じ結果になる。
@@ -83,11 +112,5 @@ run = """
 mkdir -p "$HOME/Pictures/Screenshots"
 defaults write com.apple.screencapture location -string "$HOME/Pictures/Screenshots"
 killall Finder Dock WindowManager SystemUIServer 2>/dev/null || true
-
-for hotkey in '28 51 20 1179648' '29 51 20 1441792' '30 52 21 1179648' '31 52 21 1441792' '184 53 23 1179648'; do
-  set -- $hotkey   # フックは sh で動く（<<< が使えない）ので、set -- で分ける
-  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
-    "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$4</integer></array><key>type</key><string>standard</string></dict></dict>"
-done
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 """

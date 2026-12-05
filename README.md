@@ -50,7 +50,7 @@ mise の設定は `~/.config/mise/conf.d/` に用途ごとに分けて置く。m
 | `00-settings.toml` | mise 本体の設定（GitHub API のトークンを gh から取る） |
 | `10-tools.toml` | mise で入れる CLI（`[tools]`） |
 | `20-packages.toml` | Homebrew・App Store で入れるもの（`[bootstrap.packages]`。macOS のみ） |
-| `30-macos.toml` | macOS の設定（`[bootstrap.macos.defaults]`） |
+| `30-macos.toml` | macOS の設定（`[bootstrap.settings.macos]`） |
 | `40-tasks.toml` | タスク（`mise run up` でまとめて更新） |
 
 `~/.config/mise/miserc.toml` では、このリポジトリの `dot_config/mise/`（配置前のソース）を mise に読ませないようにしている。
@@ -65,7 +65,7 @@ mise は今いるフォルダから親へ `mise/conf.d/*.toml` を探すので�
 - [Configuration: Split config with conf.d](https://mise.jdx.dev/configuration.html) — `conf.d` の読み込み順
 - [Dev tools](https://mise.jdx.dev/dev-tools/) — `[tools]`
 - [Bootstrap: Packages](https://mise.jdx.dev/bootstrap/packages/) — `[bootstrap.packages]`（`brew:` / `brew-cask:` / `mas:`）
-- [Bootstrap: macOS defaults](https://mise.jdx.dev/bootstrap/macos-defaults.html) — `[bootstrap.macos.defaults]`
+- [Bootstrap: macOS defaults](https://mise.jdx.dev/bootstrap/macos-defaults.html) — `[bootstrap.settings.macos]`
 - [Tasks](https://mise.jdx.dev/tasks/) — `[tasks]`
 - [Bootstrap: Packages / mas](https://mise.jdx.dev/bootstrap/packages/mas.html) — App Store のアプリ。サインインが必要で、Xcode のライセンスへの同意はしない
 - [Configuration: .miserc.toml](https://mise.jdx.dev/configuration.html) — `ignored_config_paths`
@@ -365,8 +365,8 @@ Claude Code に貼れる。撮るとファイルの保存（`~/Pictures/Screensh
 | `shift+cmd+7` | 範囲を選び、その場で書き込んでから撮る |
 | `shift+cmd+9` | 手前のウィンドウを撮る |
 
-macOS の同じキー（`shift+cmd+3/4/5` と、`ctrl` を足したもの）は `30-macos.toml` の post-defaults で無効にしている。
-`com.apple.symbolichotkeys` の値は XML で書く（`{ enabled = 0; }` と書くと 0 が文字列になり、macOS に無視される）。
+macOS の同じキー（`shift+cmd+3/4/5` と、`ctrl` を足したもの）は `30-macos.toml` の `defaults_entries` で無効にしている。
+`com.apple.symbolichotkeys` の `AppleSymbolicHotKeys` は dict なので、`path` で番号と `enabled` を選び、その値だけを `false` にする。
 `activateSettings -u` で反映されるので、ログアウトは要らない。
 
 設定は `~/.config/snapzy/config.toml`。Snapzy は設定画面で変えるたびにこのファイルを書き直すので、
