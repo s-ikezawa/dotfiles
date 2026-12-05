@@ -79,7 +79,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
 | `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
-| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完、fzf） |
+| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完、fzf、プロンプト） |
 
 zsh が作るファイルも XDG Base Directory に合わせて置く。
 
@@ -102,6 +102,29 @@ fzf は `.zshrc` で zsh 用のキーを読み込み、ファイル・フォル�
 | `ctrl+r` | 履歴を検索する |
 | `alt+c` | フォルダを選んで移動する（fd）。ターミナルで Option キーを Meta として送る設定が要る |
 | `rgf [検索語]` | ファイルの中身を rg で検索し、選んだ行を `$EDITOR`（未設定なら vim）で開く。入力を変えるたびに rg で検索し直す |
+
+プロンプトは starship（mise で入れる）で組み立て、表示するものは `~/.config/starship.toml` に書く。
+
+| 表示するもの | いつ出すか |
+| --- | --- |
+| 今いるフォルダ | いつも。リポジトリの中ではリポジトリの一番上からのパス |
+| git のブランチと状態 | git のリポジトリの中だけ |
+| AWS のプロファイル | `AWS_PROFILE` などが設定されているときだけ |
+| かかった時間 | 2 秒より長かったときだけ |
+| バックグラウンドのジョブ | あるときだけ |
+| 終了コード | 失敗したときだけ（`❯` も赤くなる） |
+| ユーザー名・ホスト名 | SSH でつないだときだけ |
+
+言語のバージョンは出さない（プロンプトのたびにコマンドが動いて遅くなる。mise で入れたものは `mise current` で見る）。
+遅いときは `starship timings` で、どの部分に時間がかかっているかを確かめる。
+
+starship を選んだのは、mise で入れられ、設定が TOML の 1 ファイルで chezmoi で管理しやすいため。
+Powerlevel10k は作者がサポートをほぼ止めている（README に明記）ので使わない。
+
+`.zshrc` ではプロンプトとコマンドの区切りを端末に知らせる（OSC 133）。starship も Rex もこれを送らないので自分で送っている。
+Rex はこれを見て `cmd+up`・`cmd+down` で前後のプロンプトへ飛び、プログラムの「実行中」の表示を消す。
+
+参考: [starship の設定](https://starship.rs/config/)、[Semantic Prompts（OSC 133）](https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md)
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
 `/etc/zshenv` で `ZDOTDIR` を設定している Mac でも、していない Mac でも、

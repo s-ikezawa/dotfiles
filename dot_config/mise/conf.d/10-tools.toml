@@ -36,5 +36,8 @@ ghq = "latest"
 # git の差分を単語単位の色分けと行番号付きで表示する（delta）。git の core.pager に使う
 delta = "latest"
 
+# zsh のプロンプトを組み立てる（starship）。設定は ~/.config/starship.toml
+starship = "latest"
+
 # AWS の CLI（aws）
 aws-cli = "latest"

@@ -78,3 +78,34 @@ rgf() {
   local file=${selected%%:*} rest=${selected#*:}
   ${EDITOR:-vim} "+${rest%%:*}" "$file"
 }
+
+# ---------------------------------------------------------------------------
+# プロンプト
+# ---------------------------------------------------------------------------
+# starship で組み立てる（表示するものは ~/.config/starship.toml）。
+if (( $+commands[starship] )); then
+  eval "$(starship init zsh)"
+
+  # プロンプトとコマンドの区切りを端末に知らせる（OSC 133）。Rex はこれを見て、cmd+up・cmd+down で
+  # 前後のプロンプトへ飛び、プログラムの「実行中」の表示を消す。starship も Rex もこれを送らないので自分で送る。
+  #   A: プロンプトの始まり  B: 入力の始まり  C: コマンドの出力の始まり  D: コマンドの終わり（終了コード付き）
+  # A と B は PROMPT に入れ、プロンプトを描き直したときにも送る。%{ %} で囲み、幅 0 の文字として扱わせる。
+  PROMPT=$'%{\e]133;A\a%}'"$PROMPT"$'%{\e]133;B\a%}'
+
+  _osc133_preexec() {
+    _osc133_running=1
+    print -n '\e]133;C\a'
+  }
+  # コマンドを実行したときだけ D を送る（空の enter では preexec が動かない）。
+  # starship の precmd より先に動くので、直前のコマンドの終了コードを $? のまま返して渡す。
+  _osc133_precmd() {
+    local ret=$?
+    if [[ -n $_osc133_running ]]; then
+      print -n "\e]133;D;$ret\a"
+      _osc133_running=
+    fi
+    return ret
+  }
+  preexec_functions+=(_osc133_preexec)
+  precmd_functions=(_osc133_precmd $precmd_functions)
+fi

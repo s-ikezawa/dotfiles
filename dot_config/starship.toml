@@ -1,0 +1,40 @@
+# starship（zsh のプロンプト）の設定。https://starship.rs/config/
+# 表示を変えたら、新しいプロンプトから反映される（読み直しは要らない）。
+# 遅いときは `starship timings` で、どの部分に時間がかかっているかを確かめる。
+"$schema" = "https://starship.rs/config-schema.json"
+
+# 表示するものだけを並べる。並べないものは出ない。
+# 言語のバージョン（node・python など）は出さない。プロンプトのたびにコマンドが動いて遅くなり、
+# mise で入れたものは `mise current` で見られるため。docker の context も、colima ではいつも同じなので出さない。
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$aws\
+$cmd_duration\
+$jobs\
+$status\
+$line_break\
+$character"""
+
+# ユーザー名とホスト名は SSH でつないだときだけ出す（どちらも starship の既定）。
+[username]
+show_always = false
+
+[hostname]
+ssh_only = true
+
+# リポジトリの中ではリポジトリの一番上からのパスにする（既定）。
+[directory]
+truncate_to_repo = true
+
+# かかった時間は 2 秒より長かったときだけ出す（既定）。
+[cmd_duration]
+min_time = 2_000
+
+# 失敗したコマンドの終了コードを出す（既定では無効。成功したときは出ない）。
+[status]
+disabled = false
