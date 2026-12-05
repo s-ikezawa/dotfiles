@@ -41,3 +41,9 @@ starship = "latest"
 
 # AWS の CLI（aws）
 aws-cli = "latest"
+
+# シェルスクリプトの間違い（クォート忘れ・未定義の変数など）を見つける（shellcheck）
+shellcheck = "latest"
+
+# シェルスクリプトの書き方（インデントなど）を揃える（shfmt）
+shfmt = "latest"

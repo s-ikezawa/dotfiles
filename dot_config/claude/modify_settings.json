@@ -161,4 +161,14 @@ printf '%s\n' "$current" | /usr/bin/jq '
       ] as $managed
       | ((.permissions.ask // []) - $managed - ["Bash(git push)"]) + $managed
     )
+
+  # Claude がシェルスクリプトを書いたら、そのたびに shfmt で整形し、shellcheck の指摘を返して直させる。
+  # ほかに足されたフックは残し、このフックだけを一度取り除いてから後ろに付け直す
+  # （shellcheck-hook.sh は以前の名前。残っていたら取り除く）。
+  | .hooks.PostToolUse = (
+      "~/.config/claude/scripts/shell-hook.sh" as $cmd
+      | ((.hooks.PostToolUse // [])
+         | map(select(any(.hooks[]?; .command == $cmd or .command == "~/.config/claude/scripts/shellcheck-hook.sh") | not)))
+        + [{matcher: "Write|Edit|MultiEdit", hooks: [{type: "command", command: $cmd}]}]
+    )
 '

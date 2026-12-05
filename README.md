@@ -197,8 +197,9 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 | ファイル | 内容 |
 | --- | --- |
 | `~/.config/claude/CLAUDE.md` | すべてのプロジェクトで Claude Code に伝えること（GNU 版のコマンドを使う） |
-| `~/.config/claude/settings.json` | `modify_settings.json` で、表示方式（`tui`）、ステータスライン（`statusLine`）、プロンプトサジェストの無効化（`promptSuggestionEnabled`）、読ませないファイル（`permissions.deny`）、毎回確かめる操作（`permissions.ask`）だけをマージする。ほかのキーは Claude Code が書き換えるので管理しない |
+| `~/.config/claude/settings.json` | `modify_settings.json` で、表示方式（`tui`）、ステータスライン（`statusLine`）、プロンプトサジェストの無効化（`promptSuggestionEnabled`）、読ませないファイル（`permissions.deny`）、毎回確かめる操作（`permissions.ask`）、シェルスクリプトを整形・検査するフック（`hooks.PostToolUse`）だけをマージする。ほかのキーは Claude Code が書き換えるので管理しない |
 | `~/.config/claude/scripts/statusline.sh` | ステータスライン。コンテキスト・5 時間・7 日の使用率をバーで出し、5 時間・7 日はリセットまでの残り時間も出す |
+| `~/.config/claude/scripts/shell-hook.sh` | Claude が Write・Edit で書いたシェルスクリプト（拡張子が `.sh`・`.bash` か、shebang が sh・bash のもの）を shfmt で整形し、shellcheck の指摘を Claude に返して直させるフック。整形は `.editorconfig` があるプロジェクトでだけする（無いと shfmt はタブで字下げし、ほかのプロジェクトの書き方を崩すため）。zsh と chezmoi のテンプレート（`.tmpl`）は見ない |
 
 表示方式は classic（`"tui": "default"`）にする。fullscreen は代替画面に描くので、会話がターミナルの
 スクロールバックに残らず、Rex のコピーモードや `Cmd+F` で過去の会話をさかのぼれない。

@@ -1,0 +1,11 @@
+# エディタと shfmt が読む書き方の設定。chezmoi は . で始まるファイルをホームに配置しないので、このリポジトリだけに効く。
+# shfmt はシェルスクリプトを整形するときにここを読む（Claude Code のフック shellcheck-hook.sh もこれを使う）。
+root = true
+
+[*]
+indent_style = space
+indent_size = 2
+# 以下は shfmt の設定。長いパイプや && は、記号を行の頭に置いて折り返す
+binary_next_line = true
+# case の中の各パターンを 1 段下げる
+switch_case_indent = true
