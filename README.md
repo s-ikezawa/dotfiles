@@ -66,11 +66,29 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、`CLAUDE_CONFIG_DIR`、Homebrew、PATH） |
+| `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
 
 zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みなら `$ZDOTDIR/.zshenv` を読む。
 `/etc/zshenv` で `ZDOTDIR` を設定している Mac でも、していない Mac でも、
 最終的に `~/.config/zsh/.zshenv` が読まれるようにこの 2 段構えにしている。
+
+PATH は次の順に並べる（`.zshenv` の `_zsh_setup_path`）。
+
+1. `~/.local/bin`（mise・Claude Code などのインストーラーが入れる場所）
+2. `~/.local/share/mise/shims`（mise で入れたツール。`mise activate` しなくても使える）
+3. GNU 版コマンドの gnubin（coreutils・findutils・gnu-sed・grep・gawk・gnu-tar・make）
+4. keg-only の DB クライアント（libpq・mysql-client）
+5. `/opt/homebrew/bin`・`/opt/homebrew/sbin`
+6. システムの PATH
+
+GNU 版を BSD 版より前に置くのは、Claude Code などが Linux 向けの書き方（`sed -i`、`date -d` など）で
+コマンドを実行しても動くようにするため。gnubin は `opt/*` でまとめて拾わず、使う formula だけを列挙する
+（依存で入った GNU libtool が Apple の `libtool` を隠して、ビルドが壊れるのを防ぐ）。
+GNU 版を追加するときは、`20-packages.toml` と `_zsh_setup_path` の両方に足す。
+
+macOS の `/etc/zprofile` は `path_helper` で PATH を組み直し、先頭に置いたパスを末尾へ回してしまう。
+ログインシェルでは `.zprofile` がその後に読まれるので、そこで `_zsh_setup_path` を呼び直して順序を戻す。
 
 `CLAUDE_CONFIG_DIR` は Claude Code の設定・履歴などの置き場所（既定は `~/.claude` と `~/.claude.json`）を
 `~/.config/claude` に変える。`run_once_before_03-claude-code` でインストールするときも同じ値を指定しているので、
@@ -79,6 +97,7 @@ zsh は `ZDOTDIR` が未設定のとき `~/.zshenv` を読み、設定済みな�
 参考:
 
 - [zsh: Startup/Shutdown Files](https://zsh.sourceforge.io/Doc/Release/Files.html) — `ZDOTDIR` と設定ファイルを読む順番
+- [Homebrew: FAQ（keg-only）](https://docs.brew.sh/FAQ#what-does-keg-only-mean) — keg-only の formula が PATH に入らない理由
 - [XDG Base Directory Specification](https://specifications.freedesktop.org/basedir-spec/latest/) — `XDG_CONFIG_HOME` などの仕様
 - [Claude Code settings](https://code.claude.com/docs/en/settings) — `CLAUDE_CONFIG_DIR` の説明
 

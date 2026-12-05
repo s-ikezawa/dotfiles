@@ -15,3 +15,46 @@ export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 # 設定・履歴などの置き場所（既定は ~/.claude と ~/.claude.json）を XDG に寄せる。
 # run_once_before_03-claude-code でインストールするときも同じ値を指定している。
 export CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude"
+
+# ---------------------------------------------------------------------------
+# Homebrew
+# ---------------------------------------------------------------------------
+# Apple Silicon の場所。brew shellenv はサブプロセスを起こすので、既定の場所を直接指定する。
+# Homebrew が無い環境（Linux など）では設定せず、下の PATH にも Homebrew 関連のパスを足さない。
+[[ -x /opt/homebrew/bin/brew ]] && export HOMEBREW_PREFIX=/opt/homebrew
+
+# ---------------------------------------------------------------------------
+# PATH
+# ---------------------------------------------------------------------------
+typeset -U path fpath
+
+# macOS の /etc/zprofile は path_helper を実行して PATH を /etc/paths から組み直し、
+# ここで先頭に置いたパスを末尾へ回してしまう。ログインシェルでは $ZDOTDIR/.zprofile が
+# path_helper の後に読まれるので、そこからこの関数を呼び直して順序を戻す。
+# .zshenv と .zprofile で定義が二重にならないよう関数にまとめている。
+#
+# .zshenv 側でも PATH を組むのは、スクリプトなど非ログイン・非対話シェルでも
+# GNU 版コマンドや mise のツールを使えるようにするため。
+_zsh_setup_path() {
+  # 起動オプション（ksharrays / nounset / noglob など）の影響を受けないようにする
+  emulate -L zsh
+  local -a brew_paths
+  if [[ -n $HOMEBREW_PREFIX ]]; then
+    brew_paths=(
+      # GNU 版コマンドを BSD 版より優先する。gnubin には g 接頭辞なしの名前（ls, sed, grep ...）で入る。
+      # opt/* で一括に拾うと、依存で入った formula（libtool など）まで Apple 版を隠してしまうので、
+      # 20-packages.toml で入れている GNU のコマンドだけを列挙する。(N-/) は存在するディレクトリだけにする。
+      $HOMEBREW_PREFIX/opt/{coreutils,findutils,gnu-sed,grep,gawk,gnu-tar,make}/libexec/gnubin(N-/)
+      # keg-only（サーバー本体の formula とぶつかるので、Homebrew が bin に入れない）の DB のクライアント
+      $HOMEBREW_PREFIX/opt/{libpq,mysql-client}/bin(N-/)
+      $HOMEBREW_PREFIX/{bin,sbin}
+    )
+  fi
+  path=(
+    "$HOME/.local/bin"            # mise・Claude Code などのインストーラーが入れる場所
+    "$XDG_DATA_HOME/mise/shims"   # mise で入れたツール（.zshrc で mise activate しなくても使える）
+    $brew_paths
+    $path
+  )
+}
+_zsh_setup_path
