@@ -5,7 +5,7 @@ local opt = vim.opt
 opt.number = true          -- 行番号を出す
 opt.relativenumber = true  -- 行番号をカーソルからの距離で出す（5j のように数を付けて動くときに見やすい）
 opt.cursorline = true      -- カーソルのある行を目立たせる
-opt.signcolumn = "yes"     -- 左端の記号の列をいつも出す（後で LSP や git の印が出ても文字がずれない）
+opt.signcolumn = "yes"     -- 印の列をいつも出す（印が出ても文字がずれない）。並びは snacks.nvim の statuscolumn が決める
 opt.scrolloff = 8          -- カーソルの上下に 8 行は残してスクロールする
 opt.list = true            -- タブと行末の空白を見えるようにする
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }

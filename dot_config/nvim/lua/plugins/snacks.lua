@@ -1,6 +1,6 @@
 -- 小さな機能をまとめたプラグイン（snacks.nvim）。使う機能だけを enabled = true にする。
 -- https://github.com/folke/snacks.nvim
--- 使っているのは、通知（notifier）とファジーファインダー（picker）とファイルエクスプローラー（explorer）。
+-- 使っているのは、通知（notifier）とファジーファインダー（picker）とファイルエクスプローラー（explorer）と、行番号の横の列（statuscolumn）。
 -- setup() は 1 回だけ呼ぶ（機能ごとにファイルを分けて何度も呼ばない）。
 -- noice.nvim より先に読み込む（init.lua）。noice.nvim の通知を受けるため。
 vim.pack.add({ "https://github.com/folke/snacks.nvim" })
@@ -82,6 +82,8 @@ require("snacks").setup({
   -- ファイルの横に git の状態（変更・新規）が出る。nvim でフォルダを開いたときも、netrw の代わりにこれが開く。
   -- 消したファイルは macOS のゴミ箱に入る（trash コマンド）
   explorer = { enabled = true },
+  -- 行番号の左に LSP などの印を、右に git の印（mini.diff）を出す。既定の並びのままでそうなる
+  statuscolumn = { enabled = true },
 })
 
 -- picker のキー。f はファイル、g は git、s はそのほかを探す（snacks.nvim の README の例に合わせた）
@@ -101,25 +103,9 @@ map("n", "<leader>e", function() Snacks.explorer() end, { desc = "ファイル�
 -- gd は、変わったところ（hunk）ごとではなくファイルごとに出す（group = true）。hunk が多いと一覧が長くなりすぎるため。
 -- 右のプレビューには、そのファイルの差分がまとめて出る
 map("n", "<leader>gs", function() Snacks.picker.git_status() end, { desc = "変わったファイル（コミット前）" })
+-- 開いたファイルの差分は、minidiff.lua の gS・gD で見る
 map("n", "<leader>gd", function()
-  Snacks.picker.git_diff({
-    group = true,
-    -- 基準は origin の既定のブランチ（origin/HEAD）。clone せずに作ったリポジトリなどで origin/HEAD が無いときは、
-    -- main・master の順に、あるものを使う（古いリポジトリは master のことがある）
-    base = (function()
-      local out = vim.fn.systemlist({ "git", "rev-parse", "--abbrev-ref", "origin/HEAD" })
-      if vim.v.shell_error == 0 then
-        return out[1]
-      end
-      for _, ref in ipairs({ "origin/main", "origin/master", "main", "master" }) do
-        vim.fn.system({ "git", "rev-parse", "--verify", "--quiet", ref })
-        if vim.v.shell_error == 0 then
-          return ref
-        end
-      end
-      return "main"
-    end)(),
-  })
+  Snacks.picker.git_diff({ group = true, base = require("util.git").default_branch() })
 end, { desc = "変わったファイル（既定のブランチとの差分）" })
 
 -- そのほか

@@ -404,8 +404,10 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `lua/config/autoreload.lua` | 開いているファイルを Claude Code などが書き換えたら、すぐ読み直す。ファイルのあるフォルダを OS の仕組みで見張る（別のファイルに書いてから置き換える書き方でも気づけるよう、ファイルではなくフォルダを見張る）。Neovim 0.13 からは Neovim 自身がこれをするので要らなくなる |
 | `lua/plugins/colorscheme.lua` | 色のテーマ。[Catppuccin](https://github.com/catppuccin/nvim) の Mocha（一番暗い種類） |
 | `lua/plugins/treesitter.lua` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim) で Tree-sitter の構文解析器（parser）を入れ、構文に沿って色を付ける。parser が無い種類のファイルを開くと自動で入れる（`auto_install`）。noice.nvim が色付けに使う parser（`vim`・`regex`・`lua`・`bash`・`markdown`・`markdown_inline`）は、起動したときに入れる（`ensure_installed`）。Neovim に同梱のものも、Neovim を上げなくても更新できるようにここで入れる。parser は mise の tree-sitter の CLI と Xcode の C コンパイラで作る。一覧は `:TSManager` |
-| `lua/plugins/snacks.lua` | [snacks.nvim](https://github.com/folke/snacks.nvim) は小さな機能をまとめたプラグイン。使う機能だけを有効にする。今は通知（`notifier`）とファジーファインダー（`picker`）とファイルエクスプローラー（`explorer`）。noice.nvim の通知は snacks.nvim の通知の窓に出る。picker はファイルの一覧に fd、文字列の検索に rg を使い（どちらも mise で入れている）、`vim.ui.select` もこれに置き換わる。explorer は中身が picker で、ファイルの横に git の状態が出る。snacks.nvim だけでは、閉じているフォルダの中で変わったときや worktree でコミットしたときに印が古いまま残るので、explorer を開いているあいだはリポジトリ全体と本当の git のフォルダの index も見張って読み直させる。`nvim` でフォルダを開いたときも netrw の代わりに開き、消したファイルはゴミ箱に入る。noice.nvim より先に読み込む |
+| `lua/plugins/snacks.lua` | [snacks.nvim](https://github.com/folke/snacks.nvim) は小さな機能をまとめたプラグイン。使う機能だけを有効にする。今は通知（`notifier`）とファジーファインダー（`picker`）とファイルエクスプローラー（`explorer`）と、行番号の横の列（`statuscolumn`）。noice.nvim の通知は snacks.nvim の通知の窓に出る。picker はファイルの一覧に fd、文字列の検索に rg を使い（どちらも mise で入れている）、`vim.ui.select` もこれに置き換わる。explorer は中身が picker で、ファイルの横に git の状態が出る。snacks.nvim だけでは、閉じているフォルダの中で変わったときや worktree でコミットしたときに印が古いまま残るので、explorer を開いているあいだはリポジトリ全体と本当の git のフォルダの index も見張って読み直させる。`nvim` でフォルダを開いたときも netrw の代わりに開き、消したファイルはゴミ箱に入る。statuscolumn は、LSP などの印を行番号の左に、git の印を右に出す。noice.nvim より先に読み込む |
 | `lua/plugins/noice.lua` | [noice.nvim](https://github.com/folke/noice.nvim) で、コマンドライン（`:` や `/`）を画面の上のほうに浮かぶ窓で、メッセージを右下に出す。そのため画面の下のコマンドラインの行は消している（`options.lua` の `cmdheight = 0`）。過去のメッセージは `:Noice` |
+| `lua/plugins/minidiff.lua` | [mini.diff](https://github.com/nvim-mini/mini.diff) で、開いているファイルの git の差分を見る。変わった行の印が行番号の右に出る（snacks.nvim の statuscolumn）。`]h`・`[h` で変わったところへ飛ぶ。レビューでは、snacks.nvim の一覧（`<leader>gs`・`<leader>gd`）でファイルを開き、`<leader>gS`・`<leader>gD` で差分を見る。差分は窓を分けず、開いているファイルの中で、消えた行を変わった行の上に差し込んで出す（狭いウィンドウでも読める）。gitsigns.nvim は、この出し方で全角の文字が `<e3><80>` のように崩れる（まだリリースされていない main の不具合）ので使わない |
+| `lua/util/git.lua` | いくつかのプラグインの設定から使う git の処理。レビューで比べる既定のブランチを決める（snacks.nvim の `<leader>gd` と mini.diff の `<leader>gD` で同じものを使う） |
 
 | キー | 動作 |
 | --- | --- |
@@ -422,6 +424,8 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `<leader>e` | ファイルエクスプローラーを開く（ファイルの横に git の状態が出る） |
 | `<leader>gs` | 変わったファイルを探す（コミット前） |
 | `<leader>gd` | 変わったファイルを探す（既定のブランチとの差分）。右に、そのファイルの差分が出る。既定のブランチは `origin/HEAD`、無ければ `main`・`master` の順にあるもの。分かれたところと比べるので、PR で見える差分と同じになる |
+| `<leader>gS` | 開いているファイルの差分を、ファイルの中に出す / 閉じる（コミット前。ステージしたものも含めて、最後のコミットと比べる） |
+| `<leader>gD` | 開いているファイルの差分を、ファイルの中に出す / 閉じる（既定のブランチとの差分。`<leader>gd` と同じく、分かれたところと比べる） |
 | `<leader>sw` | カーソルの単語（ビジュアルモードでは選んだ文字列）を探す |
 | `<leader>sh` / `<leader>sk` / `<leader>sn` | ヘルプ / キーの割り当て / 通知の履歴 を探す |
 | `<leader>sR` | 前の picker をもう一度開く |
