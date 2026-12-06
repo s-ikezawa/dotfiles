@@ -396,6 +396,7 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `lua/config/options.lua` | オプション。Neovim の既定から変えるものだけを書く（相対行番号、2 スペースの字下げ、macOS のクリップボード、undo の履歴を残す、など） |
 | `lua/config/keymaps.lua` | キーの割り当て |
 | `lua/config/readonly.lua` | 開いたファイルを読むだけにする。`<leader>um` で切り替える。`nvim-edit` で開いたときは何もしない |
+| `lua/config/ui.lua` | メッセージを小さなウィンドウに出し、3 秒で消す（Neovim 0.12 の実験的な機能 ui2）。消えたメッセージは `g<` か `:messages` で見直せる |
 
 | キー | 動作 |
 | --- | --- |
