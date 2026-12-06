@@ -101,6 +101,7 @@ map("n", "<leader>e", function() Snacks.explorer() end, { desc = "ファイル�
 -- gd は、変わったところ（hunk）ごとではなくファイルごとに出す（group = true）。hunk が多いと一覧が長くなりすぎるため。
 -- 右のプレビューには、そのファイルの差分がまとめて出る
 map("n", "<leader>gs", function() Snacks.picker.git_status() end, { desc = "変わったファイル（コミット前）" })
+-- 開いたファイルの差分は、gitsigns.lua の gS・gD で見る
 map("n", "<leader>gd", function()
   Snacks.picker.git_diff({ group = true, base = require("util.git").default_branch() })
 end, { desc = "変わったファイル（既定のブランチとの差分）" })
