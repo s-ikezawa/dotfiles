@@ -1,5 +1,5 @@
 -- 開いたファイルは、読むだけ（書き換えられない）にする。Claude Code が書いたファイルを読むのに使うので、
--- うっかり i や x を押して書き換えないようにする。space m で、そのファイルだけ編集できるように切り替える。
+-- うっかり i や x を押して書き換えないようにする。space u m で、そのファイルだけ編集できるように切り替える。
 --
 -- ただし、ほかのプログラムが「書いてもらうため」に開くとき（Claude Code の ctrl+g でプロンプトを書く、
 -- git のコミットメッセージなど）は、最初から編集できるようにする。そのときは EDITOR の nvim-edit
@@ -25,7 +25,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
   end,
 })
 
-vim.keymap.set("n", "<leader>m", function()
+vim.keymap.set("n", "<leader>um", function()
   local editable = not vim.bo.modifiable
   set_editable(0, editable)
   vim.notify(editable and "編集できます" or "読むだけにしました")
