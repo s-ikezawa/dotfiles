@@ -403,6 +403,7 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `lua/config/readonly.lua` | 開いたファイルを読むだけにする。`<leader>um` で切り替える。`nvim-edit` で開いたときは何もしない |
 | `lua/config/autoreload.lua` | 開いているファイルを Claude Code などが書き換えたら、すぐ読み直す。ファイルのあるフォルダを OS の仕組みで見張る（別のファイルに書いてから置き換える書き方でも気づけるよう、ファイルではなくフォルダを見張る）。Neovim 0.13 からは Neovim 自身がこれをするので要らなくなる |
 | `lua/plugins/colorscheme.lua` | 色のテーマ。[Catppuccin](https://github.com/catppuccin/nvim) の Mocha（一番暗い種類） |
+| `lua/plugins/treesitter.lua` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim) で Tree-sitter の構文解析器（parser）を入れ、構文に沿って色を付ける。parser が無い種類のファイルを開くと自動で入れる（`auto_install`）。parser は mise の tree-sitter の CLI と Xcode の C コンパイラで作る。一覧は `:TSManager` |
 
 | キー | 動作 |
 | --- | --- |

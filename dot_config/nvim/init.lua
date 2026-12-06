@@ -12,3 +12,4 @@ require("config.readonly")
 require("config.autoreload")
 
 require("plugins.colorscheme")
+require("plugins.treesitter")
