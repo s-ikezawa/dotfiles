@@ -1,0 +1,34 @@
+-- オプション。Neovim の既定（:help vim-differences）から変えるものだけを書く。
+local opt = vim.opt
+
+-- 表示
+opt.number = true          -- 行番号を出す
+opt.relativenumber = true  -- 行番号をカーソルからの距離で出す（5j のように数を付けて動くときに見やすい）
+opt.cursorline = true      -- カーソルのある行を目立たせる
+opt.signcolumn = "yes"     -- 左端の記号の列をいつも出す（後で LSP や git の印が出ても文字がずれない）
+opt.scrolloff = 8          -- カーソルの上下に 8 行は残してスクロールする
+opt.list = true            -- タブと行末の空白を見えるようにする
+opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
+
+-- 字下げ。プロジェクトに .editorconfig があれば、Neovim はそちらに従う
+opt.expandtab = true  -- タブの代わりに空白を入れる
+opt.shiftwidth = 2
+opt.tabstop = 2
+
+-- 検索
+opt.ignorecase = true      -- 大文字と小文字を区別しない
+opt.smartcase = true       -- ただし、検索語に大文字があるときは区別する
+opt.inccommand = "split"   -- :s で置き換える前に、結果と対象の行の一覧を見せる
+
+-- ウィンドウ
+opt.splitright = true  -- :vsplit で右に開く
+opt.splitbelow = true  -- :split で下に開く
+
+-- ファイル
+opt.undofile = true  -- 閉じても undo の履歴を残す（~/.local/state/nvim/undo）
+opt.confirm = true   -- 保存していないまま閉じようとしたら、エラーにせず保存するか聞く
+-- 文字コードを判定する順番。UTF-8 でなければ、日本語の古いファイルで使われる EUC-JP と Shift_JIS（cp932）を試す
+opt.fileencodings = { "ucs-bom", "utf-8", "euc-jp", "cp932" }
+
+-- コピーと貼り付けに macOS のクリップボードを使う（y でコピーしたものを、ほかのアプリや Claude Code に貼れる）
+opt.clipboard = "unnamedplus"

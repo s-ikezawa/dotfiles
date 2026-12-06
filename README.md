@@ -381,6 +381,27 @@ macOS の同じキー（`shift+cmd+3/4/5` と、`ctrl` を足したもの）は 
 
 参考: [Snapzy](https://github.com/duongductrong/Snapzy)、[Snapzy の設定ファイル](https://github.com/duongductrong/Snapzy/blob/master/docs/CONFIGURATION.md)
 
+## Neovim の設定
+
+Neovim は mise で入れ、設定は `~/.config/nvim` に置く。まだプラグインは入れず、オプションとキーの割り当てだけを書いている。
+
+| ファイル | 内容 |
+| --- | --- |
+| `init.lua` | 入り口。`<leader>` をスペースにして、下の 2 つを読む |
+| `lua/config/options.lua` | オプション。Neovim の既定から変えるものだけを書く（相対行番号、2 スペースの字下げ、macOS のクリップボード、undo の履歴を残す、など） |
+| `lua/config/keymaps.lua` | キーの割り当て |
+
+| キー | 動作 |
+| --- | --- |
+| `Esc` | 検索の強調を消す |
+| `j` / `k` | 折り返した行でも見た目の 1 行ずつ動く（数を付けたときは実際の行で数える） |
+| `ctrl+h/j/k/l` | 左・下・上・右のウィンドウへ移る |
+| `<` / `>`（ビジュアルモード） | 選択を外さずに字下げを変える |
+| `space w` / `space q` | 保存 / ウィンドウを閉じる |
+| `Esc Esc`（`:terminal` の中） | ノーマルモードに戻る |
+
+字下げはプロジェクトに `.editorconfig` があればそちらに従う（Neovim が標準で読む）。
+
 ## Git の設定
 
 `~/.config/git/config` には ghq の設定（`ghq.root = ~/Projects`）だけを書く。ghq はリポジトリを
