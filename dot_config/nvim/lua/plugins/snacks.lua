@@ -1,7 +1,6 @@
 -- 小さな機能をまとめたプラグイン（snacks.nvim）。使う機能だけを enabled = true にする。
 -- https://github.com/folke/snacks.nvim
--- 使っているのは、通知（notifier）とファジーファインダー（picker）。
--- ファイルエクスプローラー（explorer）なども入っているので、使うときはここに足す。
+-- 使っているのは、通知（notifier）とファジーファインダー（picker）とファイルエクスプローラー（explorer）。
 -- setup() は 1 回だけ呼ぶ（機能ごとにファイルを分けて何度も呼ばない）。
 -- noice.nvim より先に読み込む（init.lua）。noice.nvim の通知を受けるため。
 vim.pack.add({ "https://github.com/folke/snacks.nvim" })
@@ -12,6 +11,10 @@ require("snacks").setup({
   -- ファイルの一覧は fd、文字列の検索は rg を使う（どちらも mise で入れている）。
   -- vim.ui.select（候補から選ぶ画面）もこれに置き換わる
   picker = { enabled = true },
+  -- 中身は picker なので、picker のキー（/ で絞り込む、など）がそのまま使える。
+  -- ファイルの横に git の状態（変更・新規）が出る。nvim でフォルダを開いたときも、netrw の代わりにこれが開く。
+  -- 消したファイルは macOS のゴミ箱に入る（trash コマンド）
+  explorer = { enabled = true },
 })
 
 -- picker のキー。f はファイル、g は git、s はそのほかを探す（snacks.nvim の README の例に合わせた）
@@ -23,6 +26,7 @@ map("n", "<leader>/", function() Snacks.picker.grep() end, { desc = "文字列�
 map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "ファイルを探す" })
 map("n", "<leader>fr", function() Snacks.picker.recent() end, { desc = "最近開いたファイル" })
 map("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "開いているバッファ" })
+map("n", "<leader>e", function() Snacks.explorer() end, { desc = "ファイルエクスプローラー" })
 
 -- git。レビューで、変わったファイルをすぐ見られるようにする。gs はまだコミットしていないもの（新しく足したファイルも出る）、
 -- gd はブランチでコミットしたものも含めたもの。gd は分かれたところ（merge-base）と比べるので PR で見える差分と同じになり、

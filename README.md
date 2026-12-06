@@ -404,7 +404,7 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `lua/config/autoreload.lua` | 開いているファイルを Claude Code などが書き換えたら、すぐ読み直す。ファイルのあるフォルダを OS の仕組みで見張る（別のファイルに書いてから置き換える書き方でも気づけるよう、ファイルではなくフォルダを見張る）。Neovim 0.13 からは Neovim 自身がこれをするので要らなくなる |
 | `lua/plugins/colorscheme.lua` | 色のテーマ。[Catppuccin](https://github.com/catppuccin/nvim) の Mocha（一番暗い種類） |
 | `lua/plugins/treesitter.lua` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim) で Tree-sitter の構文解析器（parser）を入れ、構文に沿って色を付ける。parser が無い種類のファイルを開くと自動で入れる（`auto_install`）。noice.nvim が色付けに使う parser（`vim`・`regex`・`lua`・`bash`・`markdown`・`markdown_inline`）は、起動したときに入れる（`ensure_installed`）。Neovim に同梱のものも、Neovim を上げなくても更新できるようにここで入れる。parser は mise の tree-sitter の CLI と Xcode の C コンパイラで作る。一覧は `:TSManager` |
-| `lua/plugins/snacks.lua` | [snacks.nvim](https://github.com/folke/snacks.nvim) は小さな機能をまとめたプラグイン。使う機能だけを有効にする。今は通知（`notifier`）とファジーファインダー（`picker`）。noice.nvim の通知は snacks.nvim の通知の窓に出る。picker はファイルの一覧に fd、文字列の検索に rg を使い（どちらも mise で入れている）、`vim.ui.select` もこれに置き換わる。ファイルエクスプローラー（`explorer`）なども入っているので、使うときはここに足す。noice.nvim より先に読み込む |
+| `lua/plugins/snacks.lua` | [snacks.nvim](https://github.com/folke/snacks.nvim) は小さな機能をまとめたプラグイン。使う機能だけを有効にする。今は通知（`notifier`）とファジーファインダー（`picker`）とファイルエクスプローラー（`explorer`）。noice.nvim の通知は snacks.nvim の通知の窓に出る。picker はファイルの一覧に fd、文字列の検索に rg を使い（どちらも mise で入れている）、`vim.ui.select` もこれに置き換わる。explorer は中身が picker で、ファイルの横に git の状態が出る。`nvim` でフォルダを開いたときも netrw の代わりに開き、消したファイルはゴミ箱に入る。noice.nvim より先に読み込む |
 | `lua/plugins/noice.lua` | [noice.nvim](https://github.com/folke/noice.nvim) で、コマンドライン（`:` や `/`）を画面の上のほうに浮かぶ窓で、メッセージを右下に出す。そのため画面の下のコマンドラインの行は消している（`options.lua` の `cmdheight = 0`）。過去のメッセージは `:Noice` |
 
 | キー | 動作 |
@@ -419,6 +419,7 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `<leader><space>` | ファイルを探す（開いている・最近のものを先に出す） |
 | `<leader>/` | 文字列を探す（grep） |
 | `<leader>ff` / `<leader>fr` / `<leader>fb` | ファイルを探す / 最近開いたファイル / 開いているバッファ |
+| `<leader>e` | ファイルエクスプローラーを開く（ファイルの横に git の状態が出る） |
 | `<leader>gs` | 変わったファイルを探す（コミット前） |
 | `<leader>gd` | 変わったファイルを探す（既定のブランチとの差分）。右に、そのファイルの差分が出る。既定のブランチは `origin/HEAD`、無ければ `main`・`master` の順にあるもの。分かれたところと比べるので、PR で見える差分と同じになる |
 | `<leader>sw` | カーソルの単語（ビジュアルモードでは選んだ文字列）を探す |
