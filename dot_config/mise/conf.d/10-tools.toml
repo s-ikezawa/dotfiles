@@ -63,3 +63,19 @@ lua-language-server = "latest"
 # コードを文字列ではなく構文の形で探す・書き換える（ast-grep）。関数の呼び出しや引数の形で探せ、コメントや文字列の中には当たらない。
 # Claude Code にも使わせる（~/.config/claude/CLAUDE.md）
 ast-grep = "latest"
+
+# Go。エディタの道具（gopls）を入れる・動かすのに使う。アプリをビルドする Go の版は、アプリの mise.toml で決める
+# （go.mod が新しい版を求めたら、go が自動でその版を落として使う。GOTOOLCHAIN=auto が Go の既定）。
+# 入れたものやキャッシュの置き場所は .zshenv で XDG に寄せている。
+#
+# gopls は、自分をビルドした Go の版までのコードしか型を調べられない（新しいコードには「もっと新しい Go が要る」という間違いを出す）。
+# ところが Go を上げても gopls の版が変わらなければ、mise は gopls を入れ直さない。そこで Go を入れたら gopls を入れ直す。
+# ビルドに使う Go は、入っている中でいちばん新しい版にする。ホームで古い版を指定して入れたときにも postinstall は動き、
+# その中では、いま入れた Go が PATH の先頭にあり、GOROOT・GOBIN・MISE_TOOL_* もその Go を指している（GOROOT があると、どの go もその版として動く）。
+# そのままだと古い Go でビルドし直してしまうので、環境変数をまっさらにした zsh（.zshenv だけを読む）からホームで入れ直す。
+# そうすると、この全体の設定の Go（いちばん新しい版）でビルドされる
+# アプリの mise.toml の Go を入れたときは、ここの postinstall は動かない
+go = { version = "latest", postinstall = 'cd && env -i HOME="$HOME" zsh -c "mise install -f go:golang.org/x/tools/gopls@latest"' }
+
+# Go の LSP（gopls）。mise の登録に無いので、go install で入れる（go: バックエンド）
+"go:golang.org/x/tools/gopls" = "latest"
