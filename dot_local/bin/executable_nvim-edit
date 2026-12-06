@@ -1,0 +1,7 @@
+#!/bin/bash
+# 編集するための Neovim。EDITOR と VISUAL に使う（.zshenv）。
+# ふだんの nvim は開いたファイルを読むだけにする（~/.config/nvim/lua/config/readonly.lua）が、
+# Claude Code の ctrl+g（プロンプトを書く）や git のコミットメッセージは書くために開くので、
+# g:editable を立てて最初から編集できるようにする。
+# EDITOR に引数を付けずスクリプトにするのは、EDITOR をシェルを通さずに起動するプログラムでも動くようにするため。
+exec nvim --cmd 'let g:editable = 1' "$@"

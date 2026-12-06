@@ -64,7 +64,8 @@ export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 # ctrl+t（ファイルを入力行に入れる）・ctrl+r（履歴を検索）・alt+c（フォルダへ移動）を使えるようにする
 (( $+commands[fzf] )) && source <(fzf --zsh)
 
-# ファイルの中身を rg で検索し、fzf で選んだ行をエディタで開く（rgf [最初の検索語]）。
+# ファイルの中身を rg で検索し、fzf で選んだ行を Neovim で開く（rgf [最初の検索語]）。
+# 読むための検索なので、EDITOR（編集できる状態で開く）ではなく nvim で読むだけの状態で開く。
 # 入力を変えるたびに rg で検索し直す（fzf で絞り込むのではなく、rg の正規表現で探す）。
 rgf() {
   local rg='rg --line-number --no-heading --color=always --smart-case --hidden --glob "!.git"'
@@ -76,7 +77,7 @@ rgf() {
     --preview-window 'right,60%,+{2}/2') || return
   # file:line:text の形で返るので、ファイルと行番号を取り出す
   local file=${selected%%:*} rest=${selected#*:}
-  ${EDITOR:-vim} "+${rest%%:*}" "$file"
+  nvim "+${rest%%:*}" "$file"
 }
 
 # ---------------------------------------------------------------------------
