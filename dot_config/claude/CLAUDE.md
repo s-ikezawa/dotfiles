@@ -17,4 +17,6 @@
 
 # Git
 
-- git の履歴を AI の文脈として残すため、PR は squash せずにマージする。squash や履歴の書き換えをすすめず、コミットは変更ごとに分けて、メッセージに理由を書く。
+- PR は常に merge commit でマージする（squash しない）。git の履歴を AI の文脈として残すため。
+  - コミットは、そのまま履歴に残る前提で作る。変更ごとに分け、メッセージに何をなぜ変えたかを書く。
+  - merge commit のメッセージは PR の title と description になるので、PR の title と description は履歴に残す要約として書く。
