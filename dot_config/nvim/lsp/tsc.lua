@@ -2,48 +2,69 @@
 -- https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/
 -- Neovim は 'runtimepath' の lsp/<名前>.lua を読んで設定にする。有効にするのは lua/config/lsp.lua の vim.lsp.enable。
 --
--- tsc はプロジェクトのもの（node_modules/.bin/tsc）を使う。mise で全体に入れたものを使うと、
+-- tsc はプロジェクトに入っているもの（node_modules/typescript）を使う。mise で全体に入れたものを使うと、
 -- プロジェクトが決めた版とずれて、間違いの出方が CI や他の人と変わることがある。
--- TypeScript 7 より前の版のプロジェクトや、tsc が無いところでは、知らせずに LSP を始めないだけにする（--lsp が無い）。
 --
--- モノレポでは、いちばん近いロックファイルのあるフォルダ（ふつうはリポジトリの一番上）を root にして、
--- 1 つのサーバーで全体を受け持つ。tsc は開いたファイルに合う tsconfig.json をパッケージごとに自分で見つけるので、
--- パッケージごとにサーバーを分けなくてよい（分けるとパッケージの数だけ重くなり、パッケージをまたいだ定義にも飛びにくい）。
--- そのため typescript は、パッケージではなくリポジトリの一番上の devDependencies に入れておく。
+-- モノレポでは、パッケージごとに TypeScript の版が違うことがある。そこで、開いたファイルから上へ探して
+-- いちばん近い node_modules/typescript を、そのファイルの TypeScript とする（パッケージが自分で入れていなければ、上のものになる）。
+-- さらに上へ、同じ TypeScript を使っているフォルダをたどり、いちばん上を root にする。
+-- 同じかどうかは node_modules/typescript の実際の場所（シンボリックリンクの先）で比べる。pnpm では同じ版はどのパッケージからも
+-- 同じ場所へのリンクになるので、同じ版のパッケージは 1 つのサーバーにまとまり、違う版のパッケージは別のサーバーになる。
+-- tsc は開いたファイルに合う tsconfig.json を自分で見つけるので、パッケージごとにサーバーを分けなくてよい。
+--
+-- TypeScript 7 より前の版には --lsp が無いので、そのファイルでは知らせずに LSP を始めないだけにする。
+-- パッケージが古い版を選んでいるなら、上に TypeScript 7 があってもそちらは使わない。
 
--- root ごとに、tsc が TypeScript 7 以上かを調べた結果。調べるのに Node.js を起動するので、1 回だけにする
-local supported = {} ---@type table<string, boolean>
+-- TypeScript の実際の場所ごとに、起動する tsc。TypeScript 7 より前なら false。package.json を読むのは 1 回だけにする
+local tsc_by_typescript = {} ---@type table<string, string|false>
+-- root ごとに、起動する tsc
+local tsc_by_root = {} ---@type table<string, string>
 
-local function tsc_path(root)
-  return vim.fs.joinpath(root, "node_modules", ".bin", "tsc")
+-- TypeScript の実際の場所から、起動する tsc を返す。TypeScript 7 より前なら false
+local function find_tsc(typescript)
+  if tsc_by_typescript[typescript] == nil then
+    local ok, pkg = pcall(function()
+      return vim.json.decode(table.concat(vim.fn.readfile(vim.fs.joinpath(typescript, "package.json")), "\n"))
+    end)
+    local version = ok and vim.version.parse(pkg.version or "") or nil
+    local bin = ok and type(pkg.bin) == "table" and pkg.bin.tsc or nil
+    tsc_by_typescript[typescript] = version ~= nil and version.major >= 7 and bin ~= nil and vim.fs.joinpath(typescript, bin)
+      or false
+  end
+  return tsc_by_typescript[typescript]
 end
 
 ---@type vim.lsp.Config
 return {
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-  -- root にしたフォルダの tsc を、そのフォルダで動かす
+  -- root にしたフォルダで、その TypeScript の tsc を動かす
   cmd = function(dispatchers, config)
-    return vim.lsp.rpc.start({ tsc_path(config.root_dir), "--lsp", "--stdio" }, dispatchers, { cwd = config.root_dir })
+    return vim.lsp.rpc.start({ tsc_by_root[config.root_dir], "--lsp", "--stdio" }, dispatchers, { cwd = config.root_dir })
   end,
   root_dir = function(bufnr, on_dir)
-    -- ロックファイルはどれも同じ優先度で、いちばん近いものを使う。無ければ git のリポジトリの一番上
-    local root = vim.fs.root(bufnr, {
-      { "pnpm-lock.yaml", "package-lock.json", "yarn.lock", "bun.lock", "bun.lockb" },
-      ".git",
-    })
-    if not root then
+    local file = vim.api.nvim_buf_get_name(bufnr)
+    if file == "" then
       return
     end
-    if supported[root] == nil then
-      local tsc = tsc_path(root)
-      local version = nil
-      if vim.fn.executable(tsc) == 1 then
-        local out = vim.system({ tsc, "--version" }, { text = true, cwd = root }):wait()
-        version = out.code == 0 and vim.version.parse(out.stdout or "") or nil
+    -- 上へたどり、いちばん近い TypeScript と、それを同じく使っているいちばん上のフォルダを探す
+    local typescript, root
+    for dir in vim.fs.parents(file) do
+      local found = vim.uv.fs_realpath(vim.fs.joinpath(dir, "node_modules", "typescript"))
+      if found then
+        if typescript == nil then
+          typescript = found
+        elseif found ~= typescript then
+          break
+        end
+        root = dir
       end
-      supported[root] = version ~= nil and version.major >= 7
     end
-    if supported[root] then
+    if not typescript then
+      return
+    end
+    local tsc = find_tsc(typescript)
+    if tsc then
+      tsc_by_root[root] = tsc
       on_dir(root)
     end
   end,
