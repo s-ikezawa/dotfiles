@@ -383,7 +383,12 @@ macOS の同じキー（`shift+cmd+3/4/5` と、`ctrl` を足したもの）は 
 
 ## Neovim の設定
 
-Neovim は mise で入れ、設定は `~/.config/nvim` に置く。まだプラグインは入れず、オプションとキーの割り当てだけを書いている。
+Neovim は mise で入れ、設定は `~/.config/nvim` に置く。`lua/config/` に Neovim 自体の設定を、`lua/plugins/` にプラグインの設定を書く。
+
+プラグインは Neovim 0.12 の `vim.pack` で入れる。初めて入れるときは確認が出る。入れたプラグインの版は `nvim-pack-lock.json` に記録され、
+別の Mac でも同じ版が入る。このファイルはリポジトリの一番上に置き、`~/.config/nvim/nvim-pack-lock.json` をそこへのシンボリックリンクにしている
+（Neovim がプラグインを入れたり更新したりすると、リポジトリのファイルが直接書き換わるので、git で差分を見てコミットする）。
+更新は Neovim で `:lua vim.pack.update()` を実行し、変更を確かめて `:write` で確定する。
 
 Claude Code が書いたファイルを読むのに使うので、`nvim` で開いたファイルは読むだけ（書き換えようとするとエラー）にしている。
 編集したいときは `<leader>um` で、そのファイルだけ編集できるように切り替える（もう一度押すと読むだけに戻る）。
@@ -397,6 +402,7 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `lua/config/keymaps.lua` | キーの割り当て |
 | `lua/config/readonly.lua` | 開いたファイルを読むだけにする。`<leader>um` で切り替える。`nvim-edit` で開いたときは何もしない |
 | `lua/config/autoreload.lua` | 開いているファイルを Claude Code などが書き換えたら、すぐ読み直す。ファイルのあるフォルダを OS の仕組みで見張る（別のファイルに書いてから置き換える書き方でも気づけるよう、ファイルではなくフォルダを見張る）。Neovim 0.13 からは Neovim 自身がこれをするので要らなくなる |
+| `lua/plugins/colorscheme.lua` | 色のテーマ。[Catppuccin](https://github.com/catppuccin/nvim) の Mocha（一番暗い種類） |
 
 | キー | 動作 |
 | --- | --- |
