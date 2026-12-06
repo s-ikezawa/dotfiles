@@ -59,3 +59,7 @@ tree-sitter = "latest"
 
 # Lua の LSP（lua-language-server）。Neovim の設定ファイル（Lua）を読むときに、定義へ飛ぶ・型を見る・間違いを出すのに使う
 lua-language-server = "latest"
+
+# コードを文字列ではなく構文の形で探す・書き換える（ast-grep）。関数の呼び出しや引数の形で探せ、コメントや文字列の中には当たらない。
+# Claude Code にも使わせる（~/.config/claude/CLAUDE.md）
+ast-grep = "latest"
