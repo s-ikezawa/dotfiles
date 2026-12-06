@@ -1,6 +1,6 @@
 -- 開いているファイルの git の差分を見る（gitsigns.nvim）。
 -- https://github.com/lewis6991/gitsigns.nvim
--- 行の横に、変わった行の印が出る。差分を開いているあいだは、Neovim の ]c・[c で変わったところ（hunk）へ飛べる。
+-- 変わった行の印が行番号の右に出る（snacks.lua の statuscolumn）。差分を開いているあいだは、Neovim の ]c・[c で変わったところ（hunk）へ飛べる。
 -- レビューでは、snacks.nvim の一覧（snacks.lua の gs・gd）でファイルを開き、ここの gS・gD で比べ元と左右に並べた差分を見る。
 vim.pack.add({ "https://github.com/lewis6991/gitsigns.nvim" })
 

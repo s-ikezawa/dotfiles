@@ -1,6 +1,6 @@
 -- 小さな機能をまとめたプラグイン（snacks.nvim）。使う機能だけを enabled = true にする。
 -- https://github.com/folke/snacks.nvim
--- 使っているのは、通知（notifier）とファジーファインダー（picker）とファイルエクスプローラー（explorer）。
+-- 使っているのは、通知（notifier）とファジーファインダー（picker）とファイルエクスプローラー（explorer）と、行番号の横の列（statuscolumn）。
 -- setup() は 1 回だけ呼ぶ（機能ごとにファイルを分けて何度も呼ばない）。
 -- noice.nvim より先に読み込む（init.lua）。noice.nvim の通知を受けるため。
 vim.pack.add({ "https://github.com/folke/snacks.nvim" })
@@ -82,6 +82,8 @@ require("snacks").setup({
   -- ファイルの横に git の状態（変更・新規）が出る。nvim でフォルダを開いたときも、netrw の代わりにこれが開く。
   -- 消したファイルは macOS のゴミ箱に入る（trash コマンド）
   explorer = { enabled = true },
+  -- 行番号の左に LSP などの印を、右に git の印（gitsigns.nvim）を出す。既定の並びのままでそうなる
+  statuscolumn = { enabled = true },
 })
 
 -- picker のキー。f はファイル、g は git、s はそのほかを探す（snacks.nvim の README の例に合わせた）
