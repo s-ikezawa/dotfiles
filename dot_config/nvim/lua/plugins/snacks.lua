@@ -66,6 +66,48 @@ function explorer_git.stop()
   explorer_git.watches = {}
 end
 
+-- たどってきた定義の一覧（<leader>sj）。gd で飛ぶとファイルごと切り替わり、どこから来たかが見えなくなるので、
+-- 飛ぶ前にいた場所を新しい順に並べる。jumplist（Snacks.picker.jumps）は検索や G などの移動や前のセッションの履歴も入って
+-- 多すぎるので、定義へ飛んだときだけ積まれる tagstack（gd・ctrl+] で積まれ、ctrl+t で 1 段戻る）を使う。
+-- tagstack は窓ごとにあるので、picker を開く前にいた窓（ctx.filter.current_win）のものを並べる
+local tagstack = {
+  format = "file",
+  main = { current = true },
+}
+
+function tagstack.finder(_, ctx)
+  local stack = vim.fn.gettagstack(ctx.filter.current_win)
+  local items = {} ---@type snacks.picker.finder.Item[]
+  -- curidx より前が、今いる場所までにたどってきた段。ctrl+t で戻ったあとの段（curidx から後ろ）は出さない
+  for i = stack.curidx - 1, 1, -1 do
+    local entry = stack.items[i]
+    local buf, lnum, col = entry.from[1], entry.from[2], entry.from[3]
+    if vim.api.nvim_buf_is_valid(buf) then
+      local file = vim.api.nvim_buf_get_name(buf)
+      local line = vim.api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1] or ""
+      table.insert(items, {
+        -- そこから gd した名前
+        label = entry.tagname,
+        text = table.concat({ entry.tagname, file, line }, " "),
+        file = file,
+        buf = buf,
+        line = line,
+        pos = { lnum, col - 1 },
+        -- 選んだら :pop でこの段まで戻る。tagstack も一緒に戻り、ctrl+t の戻り先とずれない
+        pops = stack.curidx - i,
+      })
+    end
+  end
+  return items
+end
+
+function tagstack.confirm(picker, item)
+  picker:close()
+  if item then
+    vim.cmd(item.pops .. "pop")
+  end
+end
+
 require("snacks").setup({
   -- noice.nvim は通知をこの窓に出す（noice.nvim が自分で見つけて使う。無いと右下の小さい表示になる）
   notifier = { enabled = true },
@@ -88,6 +130,8 @@ require("snacks").setup({
         -- git では無視されないが、人間は書き換えないもの。hidden = true で出てしまうので外す
         exclude = { "/.git", "/.DS_Store" },
       },
+      -- たどってきた定義の一覧（上の tagstack）
+      tagstack = tagstack,
     },
   },
   -- 中身は picker なので、picker のキー（/ で絞り込む、など）がそのまま使える。
@@ -122,6 +166,7 @@ end, { desc = "変わったファイル（既定のブランチとの差分）" 
 
 -- そのほか
 map({ "n", "x" }, "<leader>sw", function() Snacks.picker.grep_word() end, { desc = "カーソルの単語か選んだ文字列を探す" })
+map("n", "<leader>sj", function() Snacks.picker.pick("tagstack") end, { desc = "たどってきた定義" })
 map("n", "<leader>sh", function() Snacks.picker.help() end, { desc = "ヘルプ" })
 map("n", "<leader>sk", function() Snacks.picker.keymaps() end, { desc = "キーの割り当て" })
 map("n", "<leader>sn", function() Snacks.picker.notifications() end, { desc = "通知の履歴" })
