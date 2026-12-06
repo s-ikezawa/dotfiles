@@ -1,13 +1,13 @@
 -- 小さな機能をまとめたプラグイン（snacks.nvim）。使う機能だけを enabled = true にする。
 -- https://github.com/folke/snacks.nvim
 -- 使っているのは、通知（notifier）とファジーファインダー（picker）。
--- noice.nvim は通知を snacks.nvim の通知の窓に出す（無いと右下の小さい表示になる）。
 -- ファイルエクスプローラー（explorer）なども入っているので、使うときはここに足す。
 -- setup() は 1 回だけ呼ぶ（機能ごとにファイルを分けて何度も呼ばない）。
--- noice.nvim より先に読み込む（init.lua）。
+-- noice.nvim より先に読み込む（init.lua）。noice.nvim の通知を受けるため。
 vim.pack.add({ "https://github.com/folke/snacks.nvim" })
 
 require("snacks").setup({
+  -- noice.nvim は通知をこの窓に出す（noice.nvim が自分で見つけて使う。無いと右下の小さい表示になる）
   notifier = { enabled = true },
   -- ファイルの一覧は fd、文字列の検索は rg を使う（どちらも mise で入れている）。
   -- vim.ui.select（候補から選ぶ画面）もこれに置き換わる
