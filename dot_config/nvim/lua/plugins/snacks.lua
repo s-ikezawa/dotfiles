@@ -74,8 +74,20 @@ require("snacks").setup({
   picker = {
     enabled = true,
     sources = {
-      -- explorer を開いたら見張り、閉じたらやめる（上の explorer_git）
-      explorer = { on_show = explorer_git.start, on_close = explorer_git.stop },
+      explorer = {
+        -- explorer を開いたら見張り、閉じたらやめる（上の explorer_git）
+        on_show = explorer_git.start,
+        on_close = explorer_git.stop,
+        -- 出すかどうかは「人間が書き換えることがあるか」で決める。
+        -- . で始まるファイル（.gitignore・.github など）は、git で管理していて人間が書き換えるので出す（既定は出さない）
+        hidden = true,
+        -- .gitignore に書かれたものは、node_modules やビルドの成果物など生成されるものがほとんどなので、既定のまま出さない。
+        -- ただし次のものは .gitignore に書かれていても人間が書き換えるので出す（include は hidden・ignored・exclude より強い）。
+        -- パターンはパスの末尾に当てる。*.local.* は mise.local.toml・.claude/settings.local.json・CLAUDE.local.md など
+        include = { "/.env", "/.env.*", "/.envrc", "*.local", "*.local.*" },
+        -- git では無視されないが、人間は書き換えないもの。hidden = true で出てしまうので外す
+        exclude = { "/.git", "/.DS_Store" },
+      },
     },
   },
   -- 中身は picker なので、picker のキー（/ で絞り込む、など）がそのまま使える。
