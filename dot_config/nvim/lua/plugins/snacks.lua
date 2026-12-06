@@ -102,24 +102,7 @@ map("n", "<leader>e", function() Snacks.explorer() end, { desc = "ファイル�
 -- 右のプレビューには、そのファイルの差分がまとめて出る
 map("n", "<leader>gs", function() Snacks.picker.git_status() end, { desc = "変わったファイル（コミット前）" })
 map("n", "<leader>gd", function()
-  Snacks.picker.git_diff({
-    group = true,
-    -- 基準は origin の既定のブランチ（origin/HEAD）。clone せずに作ったリポジトリなどで origin/HEAD が無いときは、
-    -- main・master の順に、あるものを使う（古いリポジトリは master のことがある）
-    base = (function()
-      local out = vim.fn.systemlist({ "git", "rev-parse", "--abbrev-ref", "origin/HEAD" })
-      if vim.v.shell_error == 0 then
-        return out[1]
-      end
-      for _, ref in ipairs({ "origin/main", "origin/master", "main", "master" }) do
-        vim.fn.system({ "git", "rev-parse", "--verify", "--quiet", ref })
-        if vim.v.shell_error == 0 then
-          return ref
-        end
-      end
-      return "main"
-    end)(),
-  })
+  Snacks.picker.git_diff({ group = true, base = require("util.git").default_branch() })
 end, { desc = "変わったファイル（既定のブランチとの差分）" })
 
 -- そのほか
