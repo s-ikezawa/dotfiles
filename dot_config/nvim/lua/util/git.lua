@@ -1,7 +1,7 @@
 -- git まわりで、いくつかのプラグインの設定から使う処理。
 local M = {}
 
--- レビューで比べる基準のブランチ。snacks.nvim の <leader>gd（変わったファイルの一覧）と、gitsigns.nvim の <leader>gD（開いたファイルの差分）で
+-- レビューで比べる基準のブランチ。snacks.nvim の <leader>gd（変わったファイルの一覧）と、mini.diff の <leader>gD（開いたファイルの差分）で
 -- 同じものを使い、一覧のプレビューと差分の中身がずれないようにする。
 -- 基準は origin の既定のブランチ（origin/HEAD）。clone せずに作ったリポジトリなどで origin/HEAD が無いときは、
 -- main・master の順に、あるものを使う（古いリポジトリは master のことがある）

@@ -82,7 +82,7 @@ require("snacks").setup({
   -- ファイルの横に git の状態（変更・新規）が出る。nvim でフォルダを開いたときも、netrw の代わりにこれが開く。
   -- 消したファイルは macOS のゴミ箱に入る（trash コマンド）
   explorer = { enabled = true },
-  -- 行番号の左に LSP などの印を、右に git の印（gitsigns.nvim）を出す。既定の並びのままでそうなる
+  -- 行番号の左に LSP などの印を、右に git の印（mini.diff）を出す。既定の並びのままでそうなる
   statuscolumn = { enabled = true },
 })
 
@@ -103,7 +103,7 @@ map("n", "<leader>e", function() Snacks.explorer() end, { desc = "ファイル�
 -- gd は、変わったところ（hunk）ごとではなくファイルごとに出す（group = true）。hunk が多いと一覧が長くなりすぎるため。
 -- 右のプレビューには、そのファイルの差分がまとめて出る
 map("n", "<leader>gs", function() Snacks.picker.git_status() end, { desc = "変わったファイル（コミット前）" })
--- 開いたファイルの差分は、gitsigns.lua の gS・gD で見る
+-- 開いたファイルの差分は、minidiff.lua の gS・gD で見る
 map("n", "<leader>gd", function()
   Snacks.picker.git_diff({ group = true, base = require("util.git").default_branch() })
 end, { desc = "変わったファイル（既定のブランチとの差分）" })
