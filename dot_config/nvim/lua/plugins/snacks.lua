@@ -5,12 +5,79 @@
 -- noice.nvim より先に読み込む（init.lua）。noice.nvim の通知を受けるため。
 vim.pack.add({ "https://github.com/folke/snacks.nvim" })
 
+-- explorer の git の状態（変更・新規の印）を、外で変わったときにも新しくする。
+-- snacks.nvim の explorer は、.git/index と、開いているフォルダしか見張っていない。そのため次のときに印が古いまま残る
+-- （git の状態は 15 分しまっておかれ、そのあいだは読み直さない）。
+--   - 閉じているフォルダの中のファイルが変わったとき。そのフォルダを開いても古い印のまま
+--   - worktree でコミットしたとき。worktree の .git はファイルで、index は別の場所にあるので見張れていない
+-- そこで explorer を開いているあいだ、リポジトリ全体（macOS では下のフォルダまでまとめて見張れる）と、
+-- 本当の git のフォルダ（git rev-parse --absolute-git-dir）の index を見張り、変わったら読み直させる。
+-- 読み直しは snacks.nvim が自分の見張りで変化に気づいたときと同じ処理を呼ぶ。
+-- snacks.nvim の issue（https://github.com/folke/snacks.nvim/issues/2773）が直ったら要らなくなる。
+local explorer_git = { watches = {}, timer = assert(vim.uv.new_timer()) }
+
+function explorer_git.start(picker)
+  local out = vim.fn.systemlist({ "git", "-C", picker:cwd(), "rev-parse", "--show-toplevel", "--absolute-git-dir" })
+  if vim.v.shell_error ~= 0 then
+    return
+  end
+  local root, gitdir = out[1], out[2]
+
+  -- 変わるたびに読み直すと重いので、変化が止まって 200ms たってから 1 回だけ読み直す
+  local function refresh()
+    explorer_git.timer:start(200, 0, vim.schedule_wrap(function()
+      require("snacks.explorer.tree"):refresh(root)
+      require("snacks.explorer.watch").refresh()
+    end))
+  end
+
+  local function watch(path, opts, changed)
+    local handle = assert(vim.uv.new_fs_event())
+    local ok = handle:start(path, opts, function(err, file)
+      if not err and changed(file or "") then
+        refresh()
+      end
+    end)
+    if ok then
+      table.insert(explorer_git.watches, handle)
+    else
+      handle:close()
+    end
+  end
+
+  -- リポジトリの中のファイル。.git の中は index のほかは関係ないので無視する（ふつうのリポジトリでは index もここで気づく）
+  watch(root, { recursive = true }, function(file)
+    return file == ".git/index" or not (file == ".git" or vim.startswith(file, ".git/"))
+  end)
+  -- worktree の index。ふつうのリポジトリでは上と同じ場所なので見張らない
+  if gitdir ~= root .. "/.git" then
+    watch(gitdir, {}, function(file)
+      return file == "index"
+    end)
+  end
+end
+
+function explorer_git.stop()
+  for _, handle in ipairs(explorer_git.watches) do
+    if not handle:is_closing() then
+      handle:close()
+    end
+  end
+  explorer_git.watches = {}
+end
+
 require("snacks").setup({
   -- noice.nvim は通知をこの窓に出す（noice.nvim が自分で見つけて使う。無いと右下の小さい表示になる）
   notifier = { enabled = true },
   -- ファイルの一覧は fd、文字列の検索は rg を使う（どちらも mise で入れている）。
   -- vim.ui.select（候補から選ぶ画面）もこれに置き換わる
-  picker = { enabled = true },
+  picker = {
+    enabled = true,
+    sources = {
+      -- explorer を開いたら見張り、閉じたらやめる（上の explorer_git）
+      explorer = { on_show = explorer_git.start, on_close = explorer_git.stop },
+    },
+  },
   -- 中身は picker なので、picker のキー（/ で絞り込む、など）がそのまま使える。
   -- ファイルの横に git の状態（変更・新規）が出る。nvim でフォルダを開いたときも、netrw の代わりにこれが開く。
   -- 消したファイルは macOS のゴミ箱に入る（trash コマンド）
