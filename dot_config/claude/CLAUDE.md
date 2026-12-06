@@ -14,3 +14,7 @@
   - findutils: find・xargs
   - grep: grep・egrep・fgrep
   - diffutils: diff・cmp
+
+# Git
+
+- git の履歴を AI の文脈として残すため、PR は squash せずにマージする。squash や履歴の書き換えをすすめず、コミットは変更ごとに分けて、メッセージに理由を書く。
