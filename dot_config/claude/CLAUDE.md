@@ -18,6 +18,7 @@
   - findutils: find・xargs
   - grep: grep・egrep・fgrep
   - diffutils: diff・cmp
+- ast-grep が入っている。コードを構文の形で探す・書き換えるとき（関数の呼び出しや引数の形、定義、コメントや文字列を除いた識別子など）は、grep や sed ではなく ast-grep を使う。名前や文字列をそのまま探すだけなら rg でよい。
 
 # Git
 
