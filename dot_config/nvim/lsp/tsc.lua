@@ -115,7 +115,8 @@ local function resolve(bufnr)
 
   -- node_modules の中のファイル（定義へ飛んだ先の lib.dom.d.ts や、使っているライブラリの型など）は、
   -- 上へたどると別の TypeScript が見つかり、飛ぶ前と違う版のサーバーで読むことがある。
-  -- そこで、飛ぶ前のバッファ（定義へ飛ぶときは今のバッファ、ファイルを選んで開いたときは直前のバッファ）のサーバーを使う
+  -- そこで、飛ぶ前のバッファのサーバーを使う。定義へ飛んだときも、ファイルを選んで開いたときも、飛ぶ前のバッファは直前のバッファ（#）になる。
+  -- 今のバッファも見るのは、バッファを表に出さずに読み込んだとき（LSP を有効にしたときに開いているバッファを読み直す、など）のため
   if file:find("/node_modules/", 1, true) then
     for _, from in ipairs({ vim.api.nvim_get_current_buf(), vim.fn.bufnr("#") }) do
       if from ~= bufnr and from > 0 then
