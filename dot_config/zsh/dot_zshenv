@@ -16,11 +16,18 @@ export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 # 消してもダウンロードし直せるものは XDG_CACHE_HOME、入れたものは XDG_DATA_HOME、設定は XDG_CONFIG_HOME。
 # pnpm は XDG_DATA_HOME・XDG_CACHE_HOME を見るので、設定しなくてよい。
 #
-# Go（既定は ~/go、ビルドのキャッシュは ~/Library/Caches/go-build、go env -w の設定は ~/Library/Application Support/go/env）
-export GOPATH="$XDG_DATA_HOME/go"          # go install で入れたもの（$GOPATH/bin）
-export GOMODCACHE="$XDG_CACHE_HOME/go/mod" # ダウンロードしたモジュール
-export GOCACHE="$XDG_CACHE_HOME/go/build"  # ビルドのキャッシュ
-export GOENV="$XDG_CONFIG_HOME/go/env"     # go env -w の設定
+# Go（既定は ~/go、ビルドのキャッシュは ~/Library/Caches/go-build、go env -w の設定は ~/Library/Application Support/go/env）。
+# GOPATH はほかの置き場所の既定を決めるもので、下で置き場所をそれぞれ決めているが、決めていないもののために XDG にしておく。
+# GOBIN を決めないと、mise は GOBIN を Go の版ごとのフォルダにする（決めてあれば上書きしない）。そのままだと、go install で入れたものが
+# Go を上げると消え、mise を使わない環境では ~/go/bin に入る。mise の go: で入れる道具（gopls など）は、GOBIN によらず mise のフォルダに入る。
+# gopls の import の索引（~/Library/Caches/goimports）と Go のテレメトリー（~/Library/Application Support/go/telemetry）は、
+# 置き場所を変えられない
+export GOPATH="$XDG_DATA_HOME/go"
+export GOMODCACHE="$XDG_CACHE_HOME/go/mod"  # ダウンロードしたモジュールと、go が自動で落とした別の版の Go
+export GOCACHE="$XDG_CACHE_HOME/go/build"   # ビルドのキャッシュ
+export GOENV="$XDG_CONFIG_HOME/go/env"      # go env -w の設定
+export GOBIN="$XDG_DATA_HOME/go/bin"        # go install で入れたもの（下の PATH に足している）
+export GOPLSCACHE="$XDG_CACHE_HOME/gopls"   # gopls のキャッシュ（既定は ~/Library/Caches/gopls）
 # npm（既定は ~/.npm と ~/.npmrc）と Node.js の REPL の履歴（既定は ~/.node_repl_history）
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
 export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
@@ -129,6 +136,7 @@ _zsh_setup_path() {
   path=(
     "$HOME/.local/bin"            # mise・Claude Code などのインストーラーが入れる場所
     "$XDG_DATA_HOME/mise/shims"   # mise で入れたツール（.zshrc で mise activate しなくても使える）
+    "$GOBIN"                      # go install で入れたもの
     $brew_paths
     $path
   )
