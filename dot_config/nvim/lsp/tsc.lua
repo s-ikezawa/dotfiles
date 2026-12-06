@@ -4,7 +4,7 @@
 --
 -- tsc はプロジェクトのもの（node_modules/.bin/tsc）を使う。mise で全体に入れたものを使うと、
 -- プロジェクトが決めた版とずれて、間違いの出方が CI や他の人と変わることがある。
--- TypeScript 7 より前の版のプロジェクトでは LSP を始めない（--lsp が無い）。
+-- TypeScript 7 より前の版のプロジェクトや、tsc が無いところでは、知らせずに LSP を始めないだけにする（--lsp が無い）。
 --
 -- モノレポでは、いちばん近いロックファイルのあるフォルダ（ふつうはリポジトリの一番上）を root にして、
 -- 1 つのサーバーで全体を受け持つ。tsc は開いたファイルに合う tsconfig.json をパッケージごとに自分で見つけるので、
@@ -42,12 +42,6 @@ return {
         version = out.code == 0 and vim.version.parse(out.stdout or "") or nil
       end
       supported[root] = version ~= nil and version.major >= 7
-      if not supported[root] then
-        vim.notify(
-          ("TypeScript の LSP を始めません: %s に TypeScript 7 以上の tsc がありません"):format(root),
-          vim.log.levels.WARN
-        )
-      end
     end
     if supported[root] then
       on_dir(root)
