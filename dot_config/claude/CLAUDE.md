@@ -17,6 +17,6 @@
 
 # Git
 
-- PR は常に merge commit でマージする（squash しない）。git の履歴を AI の文脈として残すため。
+- Git の履歴を AI のコンテキストとして残すため、PR は常に merge commit でマージする。
   - コミットは、そのまま履歴に残る前提で作る。変更ごとに分け、メッセージに何をなぜ変えたかを書く。
   - merge commit のメッセージは PR の title と description になるので、PR の title と description は履歴に残す要約として書く。
