@@ -1,6 +1,6 @@
--- Neovim の設定の入り口。中身は lua/config/ に分けて書く。
--- options（オプション）・keymaps（キーの割り当て）・readonly（開いたファイルを読むだけにする）・
--- autoreload（外で書き換わったファイルをすぐ読み直す）だけで、プラグインはまだ入れていない。
+-- Neovim の設定の入り口。中身は lua/ の下に分けて書く。
+-- lua/config/ は Neovim 自体の設定、lua/plugins/ はプラグインの設定（1 つのファイルに 1 つの役割）。
+-- プラグインは Neovim 0.12 の vim.pack で入れる。入れたプラグインの版は nvim-pack-lock.json に記録される。
 
 -- <leader> はキーの割り当てより先に決める（後で決めると、それまでの割り当てに効かない）
 vim.g.mapleader = " "
@@ -10,3 +10,5 @@ require("config.options")
 require("config.keymaps")
 require("config.readonly")
 require("config.autoreload")
+
+require("plugins.colorscheme")

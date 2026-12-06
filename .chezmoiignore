@@ -1,6 +1,10 @@
 # ホームディレクトリに配置しない、リポジトリ管理用のファイル。
 README.md
 install.sh
+# Neovim のプラグインの版を記録するファイル（vim.pack が書く）。ホームには置かず、
+# ~/.config/nvim/nvim-pack-lock.json をこのファイルへのシンボリックリンクにする（dot_config/nvim/symlink_nvim-pack-lock.json.tmpl）。
+# Neovim がプラグインを入れたり更新したりすると、リポジトリのこのファイルが直接書き換わり、git で差分を見てコミットできる。
+nvim-pack-lock.json
 
 # macOS 専用のファイル。他の OS では配置しない。
 # （run_ スクリプトは .chezmoiignore ではなく、中身をテンプレートの if で囲んで OS を分ける）
