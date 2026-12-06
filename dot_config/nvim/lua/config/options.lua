@@ -9,6 +9,8 @@ opt.signcolumn = "yes"     -- 左端の記号の列をいつも出す（後で L
 opt.scrolloff = 8          -- カーソルの上下に 8 行は残してスクロールする
 opt.list = true            -- タブと行末の空白を見えるようにする
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
+-- 画面の下のコマンドラインの行を消す。コマンドラインとメッセージは noice.nvim が浮かぶ窓で出す（lua/plugins/noice.lua）
+opt.cmdheight = 0
 
 -- 字下げ。プロジェクトに .editorconfig があれば、Neovim はそちらに従う
 opt.expandtab = true  -- タブの代わりに空白を入れる
