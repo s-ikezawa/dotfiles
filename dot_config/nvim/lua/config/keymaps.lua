@@ -8,7 +8,8 @@ map("n", "<Esc>", "<Cmd>nohlsearch<CR>", { desc = "検索の強調を消す" })
 map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { expr = true, desc = "下へ（折り返しも 1 行）" })
 map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { expr = true, desc = "上へ（折り返しも 1 行）" })
 
--- ウィンドウの移動を ctrl+h/j/k/l にする（既定は ctrl+w のあとに h/j/k/l）
+-- ウィンドウの移動を ctrl+h/j/k/l にする（既定は ctrl+w のあとに h/j/k/l）。
+-- 既定の ctrl+l（画面を描き直し、検索の強調を消す）は使えなくなるので、検索の強調は上の Esc で消す
 map("n", "<C-h>", "<C-w>h", { desc = "左のウィンドウへ" })
 map("n", "<C-j>", "<C-w>j", { desc = "下のウィンドウへ" })
 map("n", "<C-k>", "<C-w>k", { desc = "上のウィンドウへ" })

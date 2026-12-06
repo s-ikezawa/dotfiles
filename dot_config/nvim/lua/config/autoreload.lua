@@ -5,6 +5,9 @@
 -- ファイルではなくフォルダを見張るのは、Claude Code などが「別のファイルに書いてから置き換える」書き方をすると、
 -- ファイルを見張っていても置き換えのあとは通知が来なくなるため。
 -- バッファを編集していない（変更がない）なら黙って読み直す。編集中に外で書き換わったときは、Neovim がどちらを残すか聞く。
+--
+-- Neovim 0.13 からは、autoread がオンなら Neovim 自身がファイルを見張ってすぐ読み直す
+-- （https://github.com/neovim/neovim/pull/37971）。0.13 に上げたら、このファイルは要らなくなる。
 
 local uv = vim.uv
 local group = vim.api.nvim_create_augroup("config_autoreload", { clear = true })
