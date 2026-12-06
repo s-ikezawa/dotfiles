@@ -13,4 +13,5 @@ require("config.autoreload")
 
 require("plugins.colorscheme")
 require("plugins.treesitter")
+require("plugins.snacks")
 require("plugins.noice")
