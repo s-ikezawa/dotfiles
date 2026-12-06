@@ -34,3 +34,11 @@ opt.fileencodings = { "ucs-bom", "utf-8", "euc-jp", "cp932" }
 
 -- コピーと貼り付けに macOS のクリップボードを使う（y でコピーしたものを、ほかのアプリや Claude Code に貼れる）
 opt.clipboard = "unnamedplus"
+
+-- 外の言語（Node.js・Perl・Python・Ruby）で書かれたプラグインを動かす仕組み（provider）を切る。
+-- そういうプラグインは使わないので、:checkhealth vim.provider の警告を消し、起動時に探しに行く手間も省く。
+-- クリップボードの provider は上の clipboard で使うので切らない
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
