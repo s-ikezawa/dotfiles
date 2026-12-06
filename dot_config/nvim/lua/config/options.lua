@@ -11,6 +11,9 @@ opt.list = true            -- タブと行末の空白を見えるようにす�
 opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 -- 画面の下のコマンドラインの行を消す。コマンドラインとメッセージは noice.nvim が浮かぶ窓で出す（lua/plugins/noice.lua）
 opt.cmdheight = 0
+-- 浮かぶ窓（LSP の Hover・シグネチャヘルプ、間違いの窓、snacks.nvim の窓など）に角の丸い枠を付ける。
+-- 本文との境目がはっきりして読みやすくなる。枠はここ 1 か所で決める
+opt.winborder = "rounded"
 
 -- 字下げ。プロジェクトに .editorconfig があれば、Neovim はそちらに従う
 opt.expandtab = true  -- タブの代わりに空白を入れる

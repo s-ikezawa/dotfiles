@@ -9,4 +9,12 @@ vim.pack.add({
   "https://github.com/folke/noice.nvim",
 })
 
-require("noice").setup()
+require("noice").setup({
+  lsp = {
+    -- LSP の Hover（K）とシグネチャヘルプは、noice.nvim ではなく Neovim 自身に出させる。
+    -- noice.nvim の窓は枠を自分で決めていて 'winborder'（options.lua）が効かず、枠を決める場所が 2 つになる。
+    -- Neovim 0.12 の Hover も Markdown に色を付け、K をもう一度押すと窓の中に入ってスクロールできる
+    hover = { enabled = false },
+    signature = { enabled = false },
+  },
+})
