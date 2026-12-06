@@ -7,4 +7,9 @@ vim.pack.add({ "https://github.com/romus204/tree-sitter-manager.nvim" })
 require("tree-sitter-manager").setup({
   -- parser が無い種類のファイルを開いたら、その場で入れる。入ったら、開いているバッファにも色が付く
   auto_install = true,
+  -- 起動したときに、無ければ入れる。noice.nvim がコマンドラインやメッセージに色を付けるのに使う
+  -- （: は vim、/ と ? の検索は regex、:! は bash、:lua は lua、ドキュメントは markdown と markdown_inline）。
+  -- ファイルを開くわけではないので auto_install では入らない。vim・lua・markdown・markdown_inline は Neovim に同梱されているが、
+  -- 同梱のものは Neovim を上げないと新しくならないので、ここで入れて :TSManager で更新できるようにする（入れたものが同梱のものより優先される）
+  ensure_installed = { "vim", "regex", "lua", "bash", "markdown", "markdown_inline" },
 })
