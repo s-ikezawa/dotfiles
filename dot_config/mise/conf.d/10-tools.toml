@@ -56,3 +56,6 @@ neovim = "latest"
 
 # Tree-sitter の CLI（tree-sitter）。Neovim の tree-sitter-manager.nvim が、構文解析器（parser）を作るのに使う
 tree-sitter = "latest"
+
+# Lua の LSP（lua-language-server）。Neovim の設定ファイル（Lua）を読むときに、定義へ飛ぶ・型を見る・間違いを出すのに使う
+lua-language-server = "latest"
