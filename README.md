@@ -257,7 +257,7 @@ android emulator start medium_phone          # 起動し終わるまで待って
 
 - 対象（プロジェクト）: `.env`・`.env.*`（`.env.example` など見本は読める）・`.envrc`・`.dev.vars`・`secrets/`・mise の `*.local.toml`・
   秘密鍵や証明書（`*.pem`・`*.key` など）・`*.tfstate`・サービスアカウントの鍵
-- 対象（ホーム）: SSH・GPG・クラウド（AWS は `config` を除く）・git と GitHub のトークン・Docker と Colima の鍵・パッケージの公開用トークン・
+- 対象（ホーム）: SSH・GPG・クラウド（AWS は `config` を除く）・git と GitHub のトークン・Docker と Colima の鍵・パッケージのレジストリのトークン（npm・pip・uv）・
   DB のパスワード・age の鍵（mise・sops）・1Password の CLI・キーチェーン・シェルと DB クライアントの履歴・
   Claude Code 自身のログイン情報と `.claude.json`（MCP サーバーの API キーが入る）・プロンプトの履歴
 - 頭に何も付けないルール（`.env` など）は起動したフォルダの下にしか効かないので、見本の例外が要らないものは `//**/` 付きでも書き、

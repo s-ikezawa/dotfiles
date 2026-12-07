@@ -101,8 +101,12 @@ printf '%s\n' "$current" | /usr/bin/jq '
         "Read(~/.config/docker/config.json)",
         "Read(~/.docker/config.json)",
         "Read(~/.config/colima/_lima/_config/**)",
-        # パッケージの公開用トークン
+        # パッケージのレジストリのトークン（npm は .zshenv で ~/.config/npm/npmrc にしている。既定の場所も止める。
+        # pip.conf は index-url にトークンを書くことがある。uv は uv auth login の認証情報を credentials に置く）
         "Read(~/.npmrc)",
+        "Read(~/.config/npm/npmrc)",
+        "Read(~/.config/pip/pip.conf)",
+        "Read(~/.local/share/uv/credentials/**)",
         "Read(~/.pypirc)",
         "Read(~/.gem/credentials)",
         "Read(~/.cargo/credentials)",
