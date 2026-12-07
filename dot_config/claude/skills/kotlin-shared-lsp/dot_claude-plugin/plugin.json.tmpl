@@ -1,0 +1,14 @@
+{
+  "name": "kotlin-shared-lsp",
+  "version": "1.0.0",
+  "description": "Kotlin LSP (kotlin-lsp) shared with Neovim through lsp-router. Started by ~/.local/bin/kotlin-lsp-claude",
+  "lspServers": {
+    "kotlin": {
+      "command": "{{ .chezmoi.homeDir }}/.local/bin/kotlin-lsp-claude",
+      "extensionToLanguage": { ".kt": "kotlin", ".kts": "kotlin" },
+      "startupTimeout": 120000,
+      "maxRestarts": 3,
+      "initializationOptions": { "projects": [{ "type": "subproject", "path": "." }] }
+    }
+  }
+}

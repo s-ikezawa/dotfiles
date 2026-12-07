@@ -1,0 +1,141 @@
+#!/bin/bash
+# Claude Code から Kotlin の LSP（kotlin-lsp）を使うための起動コマンド。
+# Claude Code のプラグイン（~/.config/claude/skills/kotlin-shared-lsp）が、Kotlin のファイルを初めて扱うときに起動する。
+#
+# kotlin-lsp のサーバーは 1 つで 1〜5GB のメモリを使う。そこで Neovim（~/.config/nvim/lsp/kotlin.lua）と同じく
+# lsp-router を通して起動し、同じ root のサーバーを Neovim や別の Claude Code と一緒に使う
+# （lsp-router は root ごとにサーバーを 1 つだけ起動し、最後のクライアントが切ってから 10 秒で終わらせる）。
+# root を決める・サーバーの数を抑える・起動を 1 つずつにする決まりは、Neovim の設定と同じにしている。片方を変えたら、もう片方も変える。
+#
+# Claude Code はこのコマンドを、起動したフォルダで動かし、そのフォルダを root にする（変えられない）。
+# そのため、起動したフォルダが Neovim の決め方での root と違うとき（アプリのフォルダで起動した、など）は、サーバーを起動しない。
+# 起動すると、Neovim とは別のサーバーができてメモリを倍使い、しかもそのアプリしか読み込まない。
+# 起動しなかった理由は標準エラーに書く。Claude Code の画面には出ず、`claude --debug` のログに残る。
+set -u
+# GUI や IDE から起動した Claude Code では、~/.local/bin（mise と kotlin-lsp-cleanup の場所）が PATH に無いことがある
+PATH=$HOME/.local/bin:$PATH
+
+# Claude Code はシンボリックリンクを解いたパスを root として送る（サーバーはそのパスで索引を分ける）
+root=$(pwd -P)
+# 同時に動かすサーバーの数（root の数）の上限。索引を作っているあいだは 1 つで 3.5〜5GB 使う
+max=2
+# 起動中の印（Neovim と共通）。中断されて残っても、この秒数で無効になる
+lock=${XDG_STATE_HOME:-$HOME/.local/state}/kotlin-lsp/starting
+stale=180
+cache=$HOME/Library/Caches/JetBrains/IntelliJServer
+
+refuse() {
+  echo "kotlin-lsp: $*" >&2
+  exit 1
+}
+
+# kotlin-lsp がそのまま読み込めるフォルダか（Gradle・Maven のビルドがある）、
+# .vscode/settings.json の intellij.projects に読み込むビルドを並べてあるか（モノレポ）
+is_build_root() {
+  local name
+  for name in settings.gradle.kts settings.gradle build.gradle.kts build.gradle pom.xml; do
+    [[ -e $1/$name ]] && return 0
+  done
+  [[ -f $1/.vscode/settings.json ]] && grep -q '"intellij.projects"' "$1/.vscode/settings.json"
+}
+
+# $1 のファイルに Neovim が使う root: リポジトリの一番上が読み込めるならそこ。読み込めなければ、リポジトリの中で
+# いちばん外の settings.gradle(.kts)、それも無ければいちばん外の build.gradle(.kts)・pom.xml のあるフォルダ
+root_of() {
+  local dir=$1 top='' d found='' names name
+  d=$dir
+  while :; do
+    [[ -e $d/.git ]] && {
+      top=$d; break
+    }
+    [[ $d == / ]] && break
+    d=$(dirname "$d")
+  done
+  if [[ -n $top ]] && is_build_root "$top"; then
+    echo "$top"
+    return
+  fi
+  for names in "settings.gradle.kts settings.gradle" "build.gradle.kts build.gradle pom.xml"; do
+    d=$dir
+    while :; do
+      for name in $names; do [[ -e $d/$name ]] && found=$d; done
+      [[ $d == "${top:-/}" || $d == / ]] && break
+      d=$(dirname "$d")
+    done
+    if [[ -n $found ]]; then
+      echo "$found"
+      return
+    fi
+  done
+}
+
+expected=$(root_of "$root")
+if [[ -z $expected ]]; then
+  refuse "no Gradle/Maven build or .vscode/settings.json intellij.projects in $root"
+elif [[ $expected != "$root" ]]; then
+  refuse "start Claude Code in $expected to use the Kotlin LSP (started in $root)"
+fi
+
+# 使う kotlin-lsp は、mise の全体の設定のもの（latest）。起動するたびにホームで調べる。
+# プロジェクトのフォルダで調べると、そのプロジェクトの mise.toml を読み、信頼していなければ失敗する（clone した直後など）
+where=$(cd ~ && mise where kotlin-lsp 2>/dev/null)
+bin=$(echo "$where"/kotlin-server-*/bin)
+[[ -x $bin/lsp-router ]] || refuse "kotlin-lsp is not installed (mise where kotlin-lsp: ${where:-none})"
+
+# 古い索引とログを片付ける（1 日 1 回。中で判断する）
+kotlin-lsp-cleanup </dev/null >/dev/null 2>&1 &
+
+# 動いているサーバー。lsp-router は root ごとに、--system-path …/instances/<root のパスの sha256 の先頭 16 文字> で起動する。
+# パターンの [k]・[-] は、このパターンを含むコマンド（このスクリプトを調べる ps など）に当たらないようにするため
+hash=$(printf %s "$root" | shasum -a 256 | cut -c1-16)
+servers() { pgrep -fl '[k]otlin-server-.*[-]-multi-client'; }
+running() { servers | grep -q "/instances/$hash"; }
+
+run() {
+  "$bin/lsp-router" --server-launcher "$bin/kotlin-lsp"
+  local rc=$?
+  # サーバーが無くなっても（ほかのクライアントが止めた、など）lsp-router は正常に終わる。Claude Code は正常に終わった
+  # LSP を起動し直さず、そのセッションのあいだ使えなくなるので、落ちたことにして起動し直してもらう
+  exit $((rc == 0 ? 1 : rc))
+}
+
+# この root のサーバーが動いていれば、それを使う
+running && run
+
+# 新しくサーバーを起動するときは、起動中の印を取ってから数える（Neovim と同時に起動して、上限を超えないように）。
+# 取れなければ、ほかの起動（索引を作るあいだ 3.5〜5GB 使う）が終わるのを待つ
+mkdir -p "$(dirname "$lock")"
+for ((i = 0; ; i++)); do
+  mkdir "$lock" 2>/dev/null && break
+  if (($(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || date +%s) > stale)); then
+    rmdir "$lock" 2>/dev/null
+    continue
+  fi
+  ((i >= stale)) && refuse "another Kotlin LSP start did not finish"
+  sleep 1
+done
+if running; then
+  rmdir "$lock"
+  run
+fi
+others=$(servers | wc -l)
+if ((others >= max)); then
+  rmdir "$lock"
+  refuse "$others Kotlin LSP servers of other projects are running (limit $max, memory)"
+fi
+
+# サーバーが最初の読み込みと索引作りを終えたら（ログに "Diagnostics enabled" が出たら）、起動中の印を外す。
+# サーバーが無くなったときと、$stale 秒たったときも外す
+(
+  log=$cache/instances/$hash/system/log/intellij-server.log
+  size=$(stat -c %s "$log" 2>/dev/null || echo 0)
+  for ((i = 0; i < stale; i++)); do
+    sleep 1
+    now=$(stat -c %s "$log" 2>/dev/null || echo 0)
+    ((now < size)) && size=0 # ログが切り替わった
+    tail -c +$((size + 1)) "$log" 2>/dev/null | grep -q 'Diagnostics enabled' && break
+    ((i > 10)) && ! running && break
+  done
+  rmdir "$lock" 2>/dev/null
+) </dev/null >/dev/null 2>&1 &
+run
