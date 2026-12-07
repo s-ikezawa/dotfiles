@@ -12,7 +12,7 @@ export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
 # ---------------------------------------------------------------------------
 # プログラミング言語のパッケージマネージャー
 # ---------------------------------------------------------------------------
-# 入れたものやダウンロードしたものを、ホーム直下や ~/Library ではなく XDG の場所に置く。
+# 入れたものやダウンロードしたもの、REPL の履歴を、ホーム直下や ~/Library ではなく XDG の場所に置く。
 # 消してもダウンロードし直せるものは XDG_CACHE_HOME、入れたものは XDG_DATA_HOME、設定は XDG_CONFIG_HOME。
 # pnpm は XDG_DATA_HOME・XDG_CACHE_HOME を見るので、設定しなくてよい。
 #
@@ -32,6 +32,10 @@ export GOPLSCACHE="$XDG_CACHE_HOME/gopls"   # gopls のキャッシュ（既定�
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
 export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
 export NODE_REPL_HISTORY="$XDG_STATE_HOME/node_repl_history"
+# Python の REPL の履歴（既定は ~/.python_history。Python 3.13 から変えられる）。
+# pip（キャッシュは XDG_CACHE_HOME を見て ~/.cache/pip、設定は ~/.config/pip/pip.conf）と uv は、
+# 設定しなくても XDG の場所を使う
+export PYTHON_HISTORY="$XDG_STATE_HOME/python_history"
 # Gradle（既定は ~/.gradle）。ダウンロードした依存ライブラリ・Gradle 本体・常駐プロセス（daemon）の記録と、
 # 全体の設定（gradle.properties。chezmoi で管理している）が入る。キャッシュと設定が同じ場所なので XDG_DATA_HOME にする
 export GRADLE_USER_HOME="$XDG_DATA_HOME/gradle"
