@@ -79,3 +79,10 @@ go = { version = "latest", postinstall = 'cd && env -i HOME="$HOME" zsh -c "mise
 
 # Go の LSP（gopls）。mise の登録に無いので、go install で入れる（go: バックエンド）
 "go:golang.org/x/tools/gopls" = "latest"
+
+# Kotlin の LSP（kotlin-lsp。JetBrains 製で、まだ Alpha）。Neovim（~/.config/nvim/lsp/kotlin.lua）と Claude Code
+# （~/.config/claude/skills/kotlin-shared-lsp）から、lsp-router を通して 1 つのサーバーを一緒に使う。
+# Java は入れなくてよい（サーバーは自分の Java を持っている。Gradle の読み込みには、mise で入れた中でいちばん新しい JDK が使われる）。
+# 試用版（EAP）なので期限があり、出てから 1 か月ほどで起動しなくなる。latest でも、入れた版は自動では上がらないので、
+# 期限が近いと Neovim が知らせたら `mise upgrade kotlin-lsp` する
+kotlin-lsp = "latest"
