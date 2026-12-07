@@ -32,6 +32,9 @@ export GOPLSCACHE="$XDG_CACHE_HOME/gopls"   # gopls のキャッシュ（既定�
 export NPM_CONFIG_CACHE="$XDG_CACHE_HOME/npm"
 export NPM_CONFIG_USERCONFIG="$XDG_CONFIG_HOME/npm/npmrc"
 export NODE_REPL_HISTORY="$XDG_STATE_HOME/node_repl_history"
+# Gradle（既定は ~/.gradle）。ダウンロードした依存ライブラリ・Gradle 本体・常駐プロセス（daemon）の記録と、
+# 全体の設定（gradle.properties。chezmoi で管理している）が入る。キャッシュと設定が同じ場所なので XDG_DATA_HOME にする
+export GRADLE_USER_HOME="$XDG_DATA_HOME/gradle"
 
 # ---------------------------------------------------------------------------
 # Terminal.app のセッションの復元
