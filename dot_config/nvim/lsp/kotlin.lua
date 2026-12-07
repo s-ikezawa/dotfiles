@@ -237,13 +237,20 @@ return {
       return vim.lsp.rpc.start({ "true" }, dispatchers)
     end
     check_license(bin)
-    vim.system({ vim.fn.expand("~/.local/bin/kotlin-lsp-cleanup") })
     -- lsp-router は root で動かす（Claude Code も、起動したフォルダ = root で動かす）
     return vim.lsp.rpc.start(
       { bin .. "/lsp-router", "--server-launcher", bin .. "/kotlin-lsp" },
       dispatchers,
       { cwd = config.root_dir }
     )
+  end,
+  -- 古い索引とログを片付ける（1 日 1 回。中で判断する）。サーバーが動き出してから動かす。
+  -- 片付けは動いているサーバーのものを残すので、これから使う root の索引が古くても消さない
+  on_init = function()
+    local cleanup = vim.fn.expand("~/.local/bin/kotlin-lsp-cleanup")
+    if vim.fn.executable(cleanup) == 1 then
+      vim.system({ cleanup })
+    end
   end,
   handlers = {
     -- この Neovim が起動したサーバーの最初の読み込みが終わったら、起動中の印を外す

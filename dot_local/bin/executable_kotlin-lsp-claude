@@ -85,9 +85,6 @@ where=$(cd ~ && mise where kotlin-lsp 2>/dev/null)
 bin=$(echo "$where"/kotlin-server-*/bin)
 [[ -x $bin/lsp-router ]] || refuse "kotlin-lsp is not installed (mise where kotlin-lsp: ${where:-none})"
 
-# 古い索引とログを片付ける（1 日 1 回。中で判断する）
-kotlin-lsp-cleanup </dev/null >/dev/null 2>&1 &
-
 # 動いているサーバー。lsp-router は root ごとに、--system-path …/instances/<root のパスの sha256 の先頭 16 文字> で起動する。
 # パターンの [k]・[-] は、このパターンを含むコマンド（このスクリプトを調べる ps など）に当たらないようにするため
 hash=$(printf %s "$root" | shasum -a 256 | cut -c1-16)
@@ -95,6 +92,9 @@ servers() { pgrep -fl '[k]otlin-server-.*[-]-multi-client'; }
 running() { servers | grep -q "/instances/$hash"; }
 
 run() {
+  # 古い索引とログを片付ける（1 日 1 回。中で判断する）。サーバーが起動してから動かす。
+  # 片付けは動いているサーバーのものを残すので、これから開く root の索引が古くても消さない
+  (sleep 30 && kotlin-lsp-cleanup) </dev/null >/dev/null 2>&1 &
   "$bin/lsp-router" --server-launcher "$bin/kotlin-lsp"
   local rc=$?
   # サーバーが無くなっても（ほかのクライアントが止めた、など）lsp-router は正常に終わる。Claude Code は正常に終わった

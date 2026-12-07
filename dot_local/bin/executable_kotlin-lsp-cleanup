@@ -1,6 +1,6 @@
 #!/bin/bash
 # Kotlin の LSP（kotlin-lsp）が溜めていくファイルを片付ける。1 日 1 回だけ動く（それより前に呼ばれたら何もしない）。
-# Neovim（~/.config/nvim/lsp/kotlin.lua）と Claude Code の起動コマンド（kotlin-lsp-claude）が、サーバーを使い始めるときに呼ぶ。
+# Neovim（~/.config/nvim/lsp/kotlin.lua）と Claude Code の起動コマンド（kotlin-lsp-claude）が、サーバーが動き出したあとに呼ぶ（動いているサーバーのものは消さないので、これから使う root の索引を消さない）。
 #
 # kotlin-lsp は root（リポジトリ）ごとに、次の 2 つを ~/Library/Caches/JetBrains/IntelliJServer に作り、自分では消さない。
 # macOS では置き場所を変えられない（XDG にできない）が、~/Library/Caches は Time Machine のバックアップに入らない。
@@ -8,7 +8,8 @@
 #   instances/<hash>   ログ
 # <hash> は root のパスの sha256 の先頭 16 文字で、どの root のものかはファイルからはわからない。
 # そこで、どちらの中のファイルも 30 日変わっていない（使っていない）ものを消す。動いているサーバーのものは消さない。
-# サーバーがメモリ不足で落ちたときにホームに作るメモリの写し（java_error_in_intellij-server*.hprof、最大 2GB ほど）も、7 日で消す。
+# サーバーがメモリ不足や異常で落ちたときにホームに作るメモリの写し（java_error_in_intellij-server*.hprof、最大 2GB ほど）と
+# その記録（java_error_in_intellij-server_<pid>.log）も、7 日で消す。
 set -u
 
 state=${XDG_STATE_HOME:-$HOME/.local/state}/kotlin-lsp
@@ -26,4 +27,4 @@ for dir in "$cache"/workspaces/* "$cache"/instances/*; do
   [[ -z $used ]] && rm -rf "$cache/workspaces/$hash" "$cache/instances/$hash"
 done
 
-find "$HOME" -maxdepth 1 -name 'java_error_in_intellij-server*.hprof' -mtime +7 -delete
+find "$HOME" -maxdepth 1 \( -name 'java_error_in_intellij-server*.hprof' -o -name 'java_error_in_intellij-server*.log' \) -mtime +7 -delete
