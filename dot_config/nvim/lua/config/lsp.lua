@@ -5,7 +5,7 @@
 --   K: 型と説明を出す（もう一度押すと窓の中に入る）  ctrl+]: 定義へ飛ぶ  grr: 使っているところ  gri: 実装  grt: 型の定義
 --   gO: ファイルの中の関数などの一覧  grn: 名前を変える  gra: 直す候補
 --   ]d・[d: 次・前の間違いへ  ctrl+w d: カーソルの間違いを窓で出す
-vim.lsp.enable({ "lua_ls", "tsc", "gopls" })
+vim.lsp.enable({ "lua_ls", "tsc", "gopls", "kotlin" })
 
 -- 間違い（diagnostics）の出し方
 local icons = require("util.icons").diagnostics
@@ -39,3 +39,4 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end, { buffer = args.buf, desc = "型と説明を出す" })
   end,
 })
+
