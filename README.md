@@ -221,7 +221,12 @@ android emulator start medium_phone          # 起動し終わるまで待って
 - Kotlin の LSP（kotlin-lsp）は Android のプロジェクトも読み込むが、リソースの `R` クラスは、ビルドが作る `R.jar` が無いと解決できない。
   ライブラリのモジュールでは、`R.jar` があっても読まない。`~/.local/share/gradle/init.d/kotlin-lsp-android.gradle` で、kotlin-lsp が
   読み込むときだけ、`R.jar` が無ければ作らせ、ライブラリの `R.jar` を依存に足している（ふだんのビルドでは何もしない）。
-  clean したあとに `R` が解決できなくなったら、サーバーを使っている Neovim・Claude Code を閉じて開き直す（サーバーが、起動したときに `R.jar` が無かったことを覚えている）。
+  - kotlin-lsp が読み込むのは、モジュールごとに 1 つの版（variant）だけ。名前に `debug`（小文字。`freeDebug` は当たらない）を含む版の中で名前のいちばん短いもの
+    （無ければ全体でいちばん短いもの）で、プロジェクトの `gradle.properties` の `lsp.android.variant=<版>` か環境変数 `LSP_ANDROID_VARIANT` で選べる。
+  - `R.jar` は無いときにしか作らせない（作るのに失敗すると、読み込み全体が失敗して何も解析されなくなるため）。
+    リソースを足したときや clean したあとに `R` が解決できなくなったら、一度ビルドして（`android build` など）から、
+    サーバーを使っている Neovim・Claude Code を閉じて開き直す。
+  - ライブラリのテストのソース（`src/test`・`src/androidTest`）の `R` は解決できない。
 - `android` は使い方の統計を Google に送る。止めるには毎回 `--no-metrics` を付けるか、`~/.androidrc` に `--no-metrics` と書く
   （`~/.androidrc` は置き場所を変えられないので置いていない）。
 

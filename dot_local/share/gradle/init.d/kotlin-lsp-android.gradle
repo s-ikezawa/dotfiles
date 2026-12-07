@@ -6,40 +6,77 @@
 //   - アプリ（com.android.application）: R.jar を自分では作らない。clone した直後や clean のあとは R.jar が無く、
 //     R がすべて解決できない（Unresolved reference 'R'）。無いときは、読み込みの前に作らせる
 //   - ライブラリ（com.android.library）: R.jar があっても読まない（https://github.com/Kotlin/kotlin-lsp/issues/280 。
-//     アプリの R.jar を作るタスクしか見ていない）。R.jar を compileOnly の依存に足して、ほかのライブラリと同じように読ませる
+//     アプリの R.jar を作るタスクしか見ていない）。R.jar を compileOnly の依存に足して、ほかのライブラリと同じように読ませる。
+//     無いときは、読み込みの前に作らせる
 // R.jar を作るタスクが失敗すると（リソースの書き間違いなど）、読み込み全体が失敗し、どのファイルも解析されなくなる
 // （https://github.com/Kotlin/kotlin-lsp/issues/283）。そのため、R.jar が無いときだけ作らせる。
-// kotlin-lsp は debug の版（variant）を読み込むので、debug の版だけを扱う。
+// kotlin-lsp が読み込むのはモジュールごとに 1 つの版（variant）だけなので、その版だけを扱う（選び方は activeVariant）。
+// kotlin-lsp は Kotlin Multiplatform の Android ライブラリ（com.android.kotlin.multiplatform.library）などを Android として
+// 読み込まないので、扱わない。
 //
 // kotlin-lsp が Android の R を読めるようになったら、このファイルを消す。
+
+import org.gradle.util.GradleVersion
 
 // kotlin-lsp は読み込みのとき、この system property を true にして Gradle を動かす
 if (System.getProperty('com.jetbrains.ls.imports.gradle') != 'true') return
 
-allprojects { p ->
-  // 読み込みのときに kotlin-lsp が動かすタスク（kotlin-lsp が足す）。R.jar を作るタスクを、これより先に動かす
-  def beforeImport = { taskName, rJar ->
-    p.tasks.matching { it.name == 'prepareKotlinIdeaImport' }.configureEach { t ->
-      if (!rJar.get().asFile.exists()) {
-        t.dependsOn(p.tasks.matching { it.name == taskName })
+// kotlin-lsp が読み込む版。kotlin-lsp（AndroidUtilsKt.selectActiveVariant）と同じ決め方にする:
+// lsp.android.variant（Gradle のプロパティ・system property・環境変数 LSP_ANDROID_VARIANT の順）と同じ名前の版があればそれ。
+// 無ければ、名前に debug（小文字。freeDebug は当たらない）を含む版を先にし、その中で名前のいちばん短い版（同じ長さなら先の版）
+def activeVariant = { project, List<String> names ->
+  def chosen = project.providers.gradleProperty('lsp.android.variant')
+    .orElse(project.providers.systemProperty('lsp.android.variant'))
+    .orElse(project.providers.environmentVariable('LSP_ANDROID_VARIANT'))
+    .getOrNull()
+  if (chosen != null && names.contains(chosen)) return chosen
+  def ordered = names.findAll { it.contains('debug') } + names.findAll { !it.contains('debug') }
+  ordered.isEmpty() ? null : ordered.inject { a, b -> b.length() < a.length() ? b : a }
+}
+
+// 名前で選んだタスク。Gradle 8.6 からは、ほかのタスクを作らずに選べる（matching はモジュールのタスクをすべて作る）
+def tasksNamed = { project, String name ->
+  GradleVersion.current() >= GradleVersion.version('8.6')
+    ? project.tasks.named { it == name }
+    : project.tasks.matching { it.name == name }
+}
+
+// R.jar の置き場所（build の下）。アプリは AGP 8 と 9 で違う
+def appRJars = { String v, String cap ->
+  ["intermediates/compile_and_runtime_r_class_jar/${v}/process${cap}Resources/R.jar", // AGP 9
+   "intermediates/compile_and_runtime_not_namespaced_r_class_jar/${v}/process${cap}Resources/R.jar"] // AGP 8
+}
+def libraryRJar = { String v, String cap -> "intermediates/compile_r_class_jar/${v}/generate${cap}RFile/R.jar" }
+
+def setup = { project ->
+  def android = { boolean library ->
+    def variants = []
+    project.androidComponents.onVariants(project.androidComponents.selector().all()) { v ->
+      variants << v.name
+      if (library) {
+        // どの版が選ばれるかは、すべての版がそろうまでわからないので、どの版にも足す（R.jar が無くても、依存に足すだけなら困らない）
+        project.dependencies.add("${v.name}CompileOnly",
+          project.files(project.layout.buildDirectory.file(libraryRJar(v.name, v.name.capitalize()))))
+      }
+    }
+    // 読み込みのときに動くタスク（無ければ kotlin-lsp が足す）。R.jar を作るタスクを、これより先に動かす
+    tasksNamed(project, 'prepareKotlinIdeaImport').configureEach { t ->
+      def v = activeVariant(project, variants)
+      if (v == null) return
+      def cap = v.capitalize()
+      def jars = library ? [libraryRJar(v, cap)] : appRJars(v, cap)
+      if (!jars.any { project.layout.buildDirectory.file(it).get().asFile.exists() }) {
+        t.dependsOn(tasksNamed(project, library ? "generate${cap}RFile" : "process${cap}Resources"))
       }
     }
   }
+  project.plugins.withId('com.android.application') { android(false) }
+  project.plugins.withId('com.android.library') { android(true) }
+}
 
-  p.plugins.withId('com.android.application') {
-    p.androidComponents.onVariants(p.androidComponents.selector().withBuildType('debug')) { v ->
-      def name = v.name.capitalize()
-      beforeImport("process${name}Resources",
-        p.layout.buildDirectory.file("intermediates/compile_and_runtime_r_class_jar/${v.name}/process${name}Resources/R.jar"))
-    }
-  }
-
-  p.plugins.withId('com.android.library') {
-    p.androidComponents.onVariants(p.androidComponents.selector().withBuildType('debug')) { v ->
-      def name = v.name.capitalize()
-      def rJar = p.layout.buildDirectory.file("intermediates/compile_r_class_jar/${v.name}/generate${name}RFile/R.jar")
-      p.dependencies.add("${v.name}CompileOnly", p.files(rJar))
-      beforeImport("generate${name}RFile", rJar)
-    }
-  }
+// Gradle 8.8 からは gradle.lifecycle.beforeProject を使う。allprojects は Isolated Projects を有効にしたビルドで失敗する
+if (GradleVersion.current() >= GradleVersion.version('8.8')) {
+  gradle.lifecycle.beforeProject { setup(it) }
+} else {
+  gradle.beforeProject { setup(it) }
 }
