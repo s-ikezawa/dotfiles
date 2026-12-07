@@ -103,6 +103,18 @@ local function finish_start(root)
   end
 end
 
+-- Neovim を閉じるときは、クライアントの終わり（on_exit）を待たないので、ここで印を外す。
+-- 外さないと、次にサーバーを起動するときに、印が無効になるまで（lock_stale 秒）黙って待つことになる
+vim.api.nvim_create_autocmd("VimLeavePre", {
+  group = vim.api.nvim_create_augroup("lsp_kotlin", { clear = true }),
+  desc = "Kotlin の LSP の起動中の印を外す",
+  callback = function()
+    for root in pairs(starting) do
+      finish_start(root)
+    end
+  end,
+})
+
 local function has_client(root, except_id)
   return vim.iter(vim.lsp.get_clients({ name = "kotlin", _uninitialized = true })):any(function(client)
     return client.root_dir == root and client.id ~= except_id and not client:is_stopped()
@@ -111,16 +123,18 @@ end
 
 -- サーバーを使ってよいかを決め、よければ on_dir(root) を呼ぶ。動いているサーバーがあればそれを使う。
 -- 新しく起動するなら、起動中の印を取ってから数える（数えてから起動が見えるまでのあいだに、ほかが起動して上限を超えないように）。
--- 印が取れなければ、1 秒ごとに取り直す
+-- 印が取れなければ、1 秒ごとに取り直す。印が無効になる（lock_stale 秒）より少し長く待っても取れなければ、知らせてあきらめる
 local function start_when_allowed(root, on_dir, tries)
   if has_client(root) or starting[root] or servers()[hash_of(root)] then
     return on_dir(root)
   end
   if not try_lock() then
-    if tries < lock_stale then
+    if tries < lock_stale + 30 then
       vim.defer_fn(function()
         start_when_allowed(root, on_dir, tries + 1)
       end, 1000)
+    else
+      vim.notify("Kotlin の LSP を始めませんでした。ほかのサーバーの起動が終わりません。:e で開き直してください", vim.log.levels.WARN)
     end
     return
   end
