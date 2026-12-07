@@ -20,6 +20,8 @@
 -- 試用版（EAP）なので期限がある。期限が近いと、1 日 1 回、Neovim で知らせる。
 -- /tmp（/private/tmp）の下のプロジェクトでは、索引作りが終わらない（kotlin-lsp の不具合）。そこでは使わない。
 
+-- ホーム。vim.system の結果を受け取る関数の中では vim.env を読めない（fast event）ので、先に読んでおく
+local home = assert(vim.env.HOME)
 local cache = vim.fn.expand("~/Library/Caches/JetBrains/IntelliJServer")
 local state = vim.fs.joinpath(vim.env.XDG_STATE_HOME or vim.fn.expand("~/.local/state"), "kotlin-lsp")
 -- 同時に動かすサーバー（root）の数の上限
@@ -143,7 +145,7 @@ end
 -- 使う kotlin-lsp の bin フォルダ。mise の全体の設定のもの（latest）を、起動するたびにホームで調べる。
 -- プロジェクトのフォルダで調べると、そのプロジェクトの mise.toml を読み、信頼していなければ失敗する（clone した直後など）
 local function bin_dir()
-  local result = vim.system({ "mise", "where", "kotlin-lsp" }, { cwd = vim.env.HOME, text = true }):wait()
+  local result = vim.system({ "mise", "where", "kotlin-lsp" }, { cwd = home, text = true }):wait()
   if result.code ~= 0 then
     return nil
   end
@@ -171,7 +173,7 @@ local function check_license(bin)
     if not days or days > 7 then
       return
     end
-    vim.system({ "mise", "outdated", "kotlin-lsp", "--json" }, { cwd = vim.env.HOME, text = true }, function(outdated)
+    vim.system({ "mise", "outdated", "kotlin-lsp", "--json" }, { cwd = home, text = true }, function(outdated)
       local ok, json = pcall(vim.json.decode, outdated.stdout or "")
       local newer = ok and type(json) == "table" and json["kotlin-lsp"] and json["kotlin-lsp"].latest
       local next_step = newer and ("`mise upgrade kotlin-lsp` で %s に上げてください"):format(newer)
