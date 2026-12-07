@@ -10,5 +10,5 @@ Claude Code に Kotlin の LSP（kotlin-lsp）を使わせるプラグイン。K
   lsp-router も使わないので、Neovim とは別にサーバーが立ち上がる。名前を `kotlin-lsp` にしないのも、公式とぶつけないため。
 - `command` は絶対パスで書く（chezmoi のテンプレート）。GUI や IDE から起動した Claude Code では、`~/.local/bin` が PATH に無いことがある。
 - `initializationOptions` は Neovim と同じ値にする。lsp-router は、最初につないだクライアントの値でサーバーを起動する。
-- `startupTimeout` は 2 分。ほかの起動が終わるのを待つことがあり、索引を初めて作るときは時間がかかる。
+- `startupTimeout` は 2 分。起動コマンドは、ほかの起動が終わるのを最大 100 秒待つ。待ちきれなければ起動せずに終わる（Claude Code は maxRestarts の回数まで起動し直す）。
 - `maxRestarts` は 3。共有しているサーバーがほかのクライアントに止められたとき、起動コマンドは落ちたことにして終わり、Claude Code に起動し直してもらう。

@@ -22,6 +22,9 @@ max=2
 # 起動中の印（Neovim と共通）。中断されて残っても、この秒数で無効になる
 lock=${XDG_STATE_HOME:-$HOME/.local/state}/kotlin-lsp/starting
 stale=180
+# 印が取れないときに待つ秒数。Claude Code は起動に 2 分（plugin.json の startupTimeout）かかるとあきらめるので、それより短くする。
+# 待ちきれなければ起動せずに終わる（Claude Code は maxRestarts の回数まで起動し直す）
+wait=100
 cache=$HOME/Library/Caches/JetBrains/IntelliJServer
 
 refuse() {
@@ -103,15 +106,17 @@ run() {
 running && run
 
 # 新しくサーバーを起動するときは、起動中の印を取ってから数える（Neovim と同時に起動して、上限を超えないように）。
-# 取れなければ、ほかの起動（索引を作るあいだ 3.5〜5GB 使う）が終わるのを待つ
+# 取れなければ、ほかの起動（索引を作るあいだ 3.5〜5GB 使う）が終わるのを待つ。
+# 時刻や大きさは date -r・wc -c で調べる。GUI から起動した Claude Code の PATH では、stat が macOS のもの（BSD 版）になり、
+# GNU 版の書き方（stat -c）が黙って失敗する
 mkdir -p "$(dirname "$lock")"
 for ((i = 0; ; i++)); do
   mkdir "$lock" 2>/dev/null && break
-  if (($(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || date +%s) > stale)); then
+  if (($(date +%s) - $(date -r "$lock" +%s 2>/dev/null || date +%s) > stale)); then
     rmdir "$lock" 2>/dev/null
     continue
   fi
-  ((i >= stale)) && refuse "another Kotlin LSP start did not finish"
+  ((i >= wait)) && refuse "another Kotlin LSP start is still running"
   sleep 1
 done
 if running; then
@@ -125,13 +130,13 @@ if ((others >= max)); then
 fi
 
 # サーバーが最初の読み込みと索引作りを終えたら（ログに "Diagnostics enabled" が出たら）、起動中の印を外す。
-# サーバーが無くなったときと、$stale 秒たったときも外す
+# サーバーが無くなったときと、印が無効になる少し前（ほかが取り直した印を外さないように）にも外す
 (
   log=$cache/instances/$hash/system/log/intellij-server.log
-  size=$(stat -c %s "$log" 2>/dev/null || echo 0)
-  for ((i = 0; i < stale; i++)); do
+  size=$(wc -c <"$log" 2>/dev/null || echo 0)
+  for ((i = 0; i < stale - 10; i++)); do
     sleep 1
-    now=$(stat -c %s "$log" 2>/dev/null || echo 0)
+    now=$(wc -c <"$log" 2>/dev/null || echo 0)
     ((now < size)) && size=0 # ログが切り替わった
     tail -c +$((size + 1)) "$log" 2>/dev/null | grep -q 'Diagnostics enabled' && break
     ((i > 10)) && ! running && break
