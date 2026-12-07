@@ -221,13 +221,14 @@ android emulator start medium_phone          # 起動し終わるまで待って
 - Kotlin の LSP（kotlin-lsp）は Android のプロジェクトも読み込むが、リソースの `R` クラスは、ビルドが作る `R.jar` が無いと解決できない。
   ライブラリのモジュールでは、`R.jar` があっても読まない。`~/.local/share/gradle/init.d/kotlin-lsp-android.gradle` で、kotlin-lsp が
   読み込むときだけ、`R.jar` が無ければ作らせ、ライブラリの `R.jar` を依存に足している（ふだんのビルドでは何もしない）。
-  - kotlin-lsp が読み込むのは、モジュールごとに 1 つの版（variant）だけ。名前のいちばん短い版で、同じ長さなら名前に `debug`
-    （小文字。`freeDebug` は当たらない）を含む版（build type が `debug`・`release`・`qa` なら `qa`）。
-    プロジェクトの `gradle.properties` の `lsp.android.variant=<版>` か環境変数 `LSP_ANDROID_VARIANT` で選べる。
+  - kotlin-lsp が読み込むのは、モジュールごとに 1 つの variant だけ。名前のいちばん短い variant で、同じ長さなら名前に `debug`
+    （小文字。`freeDebug` は当たらない）を含むもの（build type が `debug`・`release`・`qa` なら `qa`）。
+    プロジェクトの `gradle.properties` の `lsp.android.variant=<variant>` か環境変数 `LSP_ANDROID_VARIANT` で選べる。
   - `R.jar` は無いときにしか作らせない（作るのに失敗すると、読み込み全体が失敗して何も解析されなくなるため）。
-    clean したあとに `R` が解決できなくなったら、サーバーを使っている Neovim・Claude Code を閉じて開き直す（読み込むときに作らせる）。
-    リソースを足したときは、kotlin-lsp が読み込む版の `R.jar` を作ってから（`./gradlew :app:process<版>Resources`、
-    ライブラリは `:lib:generate<版>RFile`。版の名前は先頭を大文字にする）、開き直す。
+  - clean したあとやリソースを足したあとに `R` が解決できなくなったら、kotlin-lsp が読み込む variant の `R.jar` を作ってから
+    （`./gradlew :app:process<Variant>Resources`、ライブラリは `:lib:generate<Variant>RFile`。`<Variant>` は先頭を大文字にした名前）、
+    サーバーを使っている Neovim・Claude Code を閉じて開き直す。kotlin-lsp は、読み込んだ内容が前と同じ（`R.jar` の場所が変わらない）と
+    読み込み直さないので、開き直したときにスクリプトが `R.jar` を作っても、その回には読まれない。
   - kotlin-lsp は Gradle 8.8 より前では Android のモジュールとして読み込まないので、そのときは何もしない。
   - ライブラリのテストのソース（`src/test`・`src/androidTest`）の `R` は解決できない。
 - `android` は使い方の統計を Google に送る。止めるには毎回 `--no-metrics` を付けるか、`~/.androidrc` に `--no-metrics` と書く

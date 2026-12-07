@@ -12,7 +12,7 @@
 // R.jar を作るタスクが失敗すると（リソースの書き間違いなど）、読み込み全体が失敗し、どのファイルも解析されなくなる
 // （https://github.com/Kotlin/kotlin-lsp/issues/283）。そのため、R.jar が無いときだけ作らせる。
 // R.jar の置き場所は AGP の版で違うので、kotlin-lsp と同じく、作るタスクの出力（rClassOutputJar）から調べる。
-// kotlin-lsp が読み込むのはモジュールごとに 1 つの版（variant）だけなので、その版だけを扱う（選び方は activeVariant）。
+// kotlin-lsp が読み込むのはモジュールごとに 1 つの variant だけなので、その variant だけを扱う（選び方は activeVariant）。
 // kotlin-lsp は Kotlin Multiplatform の Android ライブラリ（com.android.kotlin.multiplatform.library）などを Android として
 // 読み込まないので、扱わない。
 //
@@ -22,13 +22,13 @@ import org.gradle.util.GradleVersion
 
 // kotlin-lsp は読み込みのとき、この system property を true にして Gradle を動かす
 if (System.getProperty('com.jetbrains.ls.imports.gradle') != 'true') return
-// kotlin-lsp は Gradle 8.8 より前では Android の版を集めず、Android のモジュールとして読み込まない。
+// kotlin-lsp は Gradle 8.8 より前では Android の variant を集めず、Android のモジュールとして読み込まない。
 // R.jar を作らせても使われず、リソースの間違いで読み込みが失敗するおそれだけが残るので、何もしない
 if (GradleVersion.current() < GradleVersion.version('8.8')) return
 
-// kotlin-lsp が読み込む版。kotlin-lsp（AndroidUtilsKt.selectActiveVariant）と同じ決め方にする:
-// lsp.android.variant（Gradle のプロパティ・system property・環境変数 LSP_ANDROID_VARIANT の順）と同じ名前の版があればそれ。
-// 無ければ、名前のいちばん短い版。同じ長さなら、名前に debug（小文字。freeDebug は当たらない）を含む版、その次は先の版
+// kotlin-lsp が読み込む variant。kotlin-lsp（AndroidUtilsKt.selectActiveVariant）と同じ決め方にする:
+// lsp.android.variant（Gradle のプロパティ・system property・環境変数 LSP_ANDROID_VARIANT の順）と同じ名前の variant があればそれ。
+// 無ければ、名前のいちばん短い variant。同じ長さなら、名前に debug（小文字。freeDebug は当たらない）を含むもの、その次は先のもの
 def activeVariant = { project, List<String> names ->
   def chosen = project.providers.gradleProperty('lsp.android.variant')
     .orElse(project.providers.systemProperty('lsp.android.variant'))
@@ -39,7 +39,7 @@ def activeVariant = { project, List<String> names ->
   ordered.isEmpty() ? null : ordered.inject { a, b -> b.length() < a.length() ? b : a }
 }
 
-// 版 v の R.jar を作るタスク（無ければ null）と、その R.jar（無ければ null）
+// variant v の R.jar を作るタスク（無ければ null）と、その R.jar の場所（タスクか rClassOutputJar が無ければ null。ファイルがまだ無くても返す）
 def rTask = { project, boolean library, String v ->
   project.tasks.findByName(library ? "generate${v.capitalize()}RFile" : "process${v.capitalize()}Resources")
 }
@@ -52,14 +52,14 @@ gradle.lifecycle.beforeProject { project ->
     project.androidComponents.onVariants(project.androidComponents.selector().all()) { v ->
       variants << v.name
       if (library) {
-        // どの版が選ばれるかは、すべての版がそろうまでわからないので、どの版にも足す（R.jar が無くても、依存に足すだけなら困らない）。
+        // どの variant が選ばれるかは、すべてそろうまでわからないので、どの variant にも足す（R.jar が無くても、依存に足すだけなら困らない）。
         // タスクはまだできていないので、依存を調べるときに R.jar の場所を出す
         def name = v.name
         project.dependencies.add("${name}CompileOnly", project.files({ rJar(rTask(project, true, name)) ?: [] }))
       }
     }
     // 読み込みのときに動くタスク（無ければ kotlin-lsp が足す）。R.jar を作るタスクを、これより先に動かす。
-    // 版を選ぶのと R.jar があるかを見るのは、動かすタスクを決めるとき（このタスクが早く作られると、まだ版がそろっていない）
+    // variant を選ぶのと R.jar があるかを見るのは、動かすタスクを決めるとき（このタスクが早く作られると、まだ variant がそろっていない）
     project.tasks.named { it == 'prepareKotlinIdeaImport' }.configureEach { t ->
       t.dependsOn {
         def v = activeVariant(project, variants)
