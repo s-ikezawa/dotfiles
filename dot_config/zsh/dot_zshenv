@@ -37,6 +37,18 @@ export NODE_REPL_HISTORY="$XDG_STATE_HOME/node_repl_history"
 export GRADLE_USER_HOME="$XDG_DATA_HOME/gradle"
 
 # ---------------------------------------------------------------------------
+# Android（Android Studio は入れず、Android CLI（mise で入れる android）と SDK の道具で済ませる）
+# ---------------------------------------------------------------------------
+# SDK の置き場所（既定は ~/Library/Android/sdk）。android・Gradle（Android Gradle Plugin）が見る
+export ANDROID_HOME="$XDG_DATA_HOME/android/sdk"
+# 設定とデータの置き場所（既定は ~/.android）。android の本体・作った AVD・Gradle のビルドのキャッシュ・デバッグ用の署名鍵などが入る。
+# エミュレータ（emulator）は ANDROID_USER_HOME を見ないので、エミュレータの設定と AVD の場所も同じところを指す。
+# adb の鍵（~/.android/adbkey）と、エミュレータのコンソールの鍵（~/.emulator_console_auth_token）は、置き場所を変えられない
+export ANDROID_USER_HOME="$XDG_DATA_HOME/android/user"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+
+# ---------------------------------------------------------------------------
 # Terminal.app のセッションの復元
 # ---------------------------------------------------------------------------
 # Terminal.app で開いたシェルは、/etc/zshrc_Apple_Terminal がタブごとの履歴を $ZDOTDIR/.zsh_sessions に
@@ -140,6 +152,8 @@ _zsh_setup_path() {
     "$HOME/.local/bin"            # mise・Claude Code などのインストーラーが入れる場所
     "$XDG_DATA_HOME/mise/shims"   # mise で入れたツール（.zshrc で mise activate しなくても使える）
     "$GOBIN"                      # go install で入れたもの
+    # Android の SDK の adb と emulator（`android sdk install platform-tools emulator` で入れる）
+    "$ANDROID_HOME"/{platform-tools,emulator}(N-/)
     $brew_paths
     $path
   )

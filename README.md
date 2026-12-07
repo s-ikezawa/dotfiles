@@ -77,7 +77,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、1Password の SSH エージェント、Homebrew、PATH） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、Android の SDK などの置き場所、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
 | `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完、fzf、プロンプト） |
 
@@ -191,6 +191,40 @@ Docker Desktop は使わず、Colima の VM の中で Docker を動かす（`col
 - [Testcontainers: Supported Docker environments](https://java.testcontainers.org/supported_docker_environment/) — Colima での設定
 - [VS Code: Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers)
 - [1Password: Get started with 1Password for SSH](https://developer.1password.com/docs/ssh/get-started/) — SSH エージェントと `SSH_AUTH_SOCK`
+
+## Android
+
+Android Studio は入れず、[Android CLI](https://developer.android.com/tools/agents/android-cli)（`android`。mise で入れる）と
+SDK の道具（adb・emulator）で済ませる。置き場所は `.zshenv` で XDG に寄せている。
+
+| 環境変数 | 置き場所 | 既定の場所 | 入るもの |
+| --- | --- | --- | --- |
+| `ANDROID_HOME` | `~/.local/share/android/sdk` | `~/Library/Android/sdk` | SDK（platform-tools・emulator・システムイメージ・platforms・build-tools） |
+| `ANDROID_USER_HOME` | `~/.local/share/android/user` | `~/.android` | `android` の本体、Gradle のビルドのキャッシュ、デバッグ用の署名鍵 |
+| `ANDROID_EMULATOR_HOME` | `~/.local/share/android/user` | `~/.android` | エミュレータの設定（エミュレータは `ANDROID_USER_HOME` を見ない） |
+| `ANDROID_AVD_HOME` | `~/.local/share/android/user/avd` | `~/.android/avd` | AVD（エミュレータの端末） |
+
+adb の鍵（`~/.android/adbkey`）と、エミュレータのコンソールの鍵（`~/.emulator_console_auth_token`）は、置き場所を変えられない。
+
+初めて使うとき:
+
+```bash
+android sdk install platform-tools emulator  # adb とエミュレータ。SDK のライセンスにもここで同意する
+android emulator create                      # システムイメージを入れて AVD（medium_phone）を作る
+android emulator start medium_phone          # 起動し終わるまで待って戻る
+```
+
+- `android` は起動するだけのもので、本体は初めて動かしたときに `ANDROID_USER_HOME/bin` へ落ち、自分で新しい版に上がる。
+- SDK のライセンスに一度同意すれば、プロジェクトに要る platforms・build-tools はビルドのときに Gradle が入れる。
+- Gradle を動かす JDK はアプリの `mise.toml` で決める。
+- GUI から起動した Neovim・Claude Code の Kotlin の LSP には `.zshenv` の環境変数が無いので、起動するときに同じ置き場所を渡している。
+- `android` は使い方の統計を Google に送る。止めるには毎回 `--no-metrics` を付けるか、`~/.androidrc` に `--no-metrics` と書く
+  （`~/.androidrc` は置き場所を変えられないので置いていない）。
+
+参考:
+
+- [Android CLI](https://developer.android.com/tools/agents/android-cli) — コマンドの一覧と `~/.androidrc`
+- [Environment variables](https://developer.android.com/tools/variables) — `ANDROID_HOME`・`ANDROID_USER_HOME`・`ANDROID_AVD_HOME` など
 
 ## Claude Code の設定
 

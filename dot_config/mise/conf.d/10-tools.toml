@@ -86,3 +86,12 @@ go = { version = "latest", postinstall = 'cd && env -i HOME="$HOME" zsh -c "mise
 # 試用版（EAP）なので期限があり、出てから 1 か月ほどで起動しなくなる。latest でも、入れた版は自動では上がらないので、
 # 期限が近いと Neovim が知らせたら `mise upgrade kotlin-lsp` する
 kotlin-lsp = "latest"
+
+# Android の CLI（android。Google 製）。Android Studio を入れずに、SDK の道具・AVD（エミュレータ）・プロジェクトの作成・ビルド・
+# 端末への入れて動かす・画面の操作を済ませる。SDK などの置き場所は .zshenv で XDG に寄せている（ANDROID_HOME など）。
+# mise で入るのは起動するだけのもので、本体は初めて動かしたときに ANDROID_USER_HOME/bin へ落ち、自分で新しい版に上がる。
+# SDK の道具は要るときに入れる: `android sdk install platform-tools emulator`（adb とエミュレータ）、
+# `android emulator create`（システムイメージも入れて AVD を作る）。android で一度入れると SDK のライセンスに同意したことになり、
+# そのあとは Gradle に要る SDK の版（platforms・build-tools）を、ビルドのときに Gradle が自分で入れる。
+# Gradle を動かす JDK は、アプリの mise.toml で決める
+android-cli = "latest"
