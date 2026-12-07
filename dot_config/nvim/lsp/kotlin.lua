@@ -239,13 +239,17 @@ return {
     end
     check_license(bin)
     -- lsp-router は root で動かす（Claude Code も、起動したフォルダ = root で動かす）。
-    -- GUI から起動した Neovim には .zshenv の GRADLE_USER_HOME が無く、サーバーの Gradle が ~/.gradle を使ってしまうので、渡す
+    -- GUI から起動した Neovim には .zshenv の GRADLE_USER_HOME が無く、サーバーの Gradle が ~/.gradle を使ってしまうので、渡す。
+    -- ANDROID_HOME・ANDROID_USER_HOME も同じで、無いと Android のプロジェクトを読み込めない（SDK が見つからない）か、~/.android を使う
     local data = vim.env.XDG_DATA_HOME or vim.fs.joinpath(home, ".local", "share")
-    return vim.lsp.rpc.start(
-      { bin .. "/lsp-router", "--server-launcher", bin .. "/kotlin-lsp" },
-      dispatchers,
-      { cwd = config.root_dir, env = { GRADLE_USER_HOME = vim.env.GRADLE_USER_HOME or vim.fs.joinpath(data, "gradle") } }
-    )
+    return vim.lsp.rpc.start({ bin .. "/lsp-router", "--server-launcher", bin .. "/kotlin-lsp" }, dispatchers, {
+      cwd = config.root_dir,
+      env = {
+        GRADLE_USER_HOME = vim.env.GRADLE_USER_HOME or vim.fs.joinpath(data, "gradle"),
+        ANDROID_HOME = vim.env.ANDROID_HOME or vim.fs.joinpath(data, "android", "sdk"),
+        ANDROID_USER_HOME = vim.env.ANDROID_USER_HOME or vim.fs.joinpath(data, "android", "user"),
+      },
+    })
   end,
   -- 古い索引とログを片付ける（1 日 1 回。中で判断する）。サーバーが動き出してから動かす。
   -- 片付けは動いているサーバーのものを残すので、これから使う root の索引が古くても消さない
