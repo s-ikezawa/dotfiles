@@ -1,0 +1,37 @@
+#!/bin/bash
+# Claude Code から Go の LSP（gopls）を使うための起動コマンド。
+# Claude Code のプラグイン（~/.config/claude/skills/gopls-mise-lsp）が、Go のファイルを初めて扱うときに起動する。
+#
+# 使う gopls と go は、Neovim（~/.config/nvim/lsp/gopls.lua）をモノレポの一番上で開いたときと同じく、mise の全体の設定のもの。
+# gopls は全体の Go を入れるたびに、その Go でビルドし直している（mise の conf.d/10-tools.toml）。
+# アプリの mise.toml の Go が古くても、新しい go でそのまま読める。新しい版を求められたら go が自動でその版を落とす（GOTOOLCHAIN=auto）。
+#
+# root は Claude Code を起動したフォルダになる（変えられない）。モノレポの一番上で起動しても、gopls は開いたファイルを含む
+# モジュールごとにビルドを作るので、アプリのフォルダで起動しなくてよい。gopls は軽いので、Kotlin のように Neovim とサーバーを分け合わない。
+set -u
+# GUI や IDE から起動した Claude Code では、~/.local/bin（mise の場所）が PATH に無いことがある
+PATH=$HOME/.local/bin:$PATH
+# 同じく .zshenv の Go の置き場所も無いことがある。無いと、ダウンロードしたモジュールやキャッシュを ~/go や ~/Library に置く
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+cache=${XDG_CACHE_HOME:-$HOME/.cache}
+export GOPATH=${GOPATH:-$data/go}
+export GOMODCACHE=${GOMODCACHE:-$cache/go/mod}
+export GOCACHE=${GOCACHE:-$cache/go/build}
+export GOENV=${GOENV:-${XDG_CONFIG_HOME:-$HOME/.config}/go/env}
+export GOBIN=${GOBIN:-$data/go/bin}
+export GOPLSCACHE=${GOPLSCACHE:-$cache/gopls}
+
+refuse() {
+  echo "gopls: $*" >&2
+  exit 1
+}
+
+# 全体の設定の go と gopls を、起動するたびにホームで調べる。
+# プロジェクトのフォルダで調べると、そのプロジェクトの mise.toml を読み、信頼していなければ失敗する（clone した直後など）。
+# ターミナルから起動した Claude Code の PATH・GOROOT は、起動したフォルダの mise.toml の Go を指していることがあるので、どちらも全体の Go にする
+# （GOROOT があると、どの go もその版として動く）
+goroot=$(cd ~ && mise where go 2>/dev/null) || refuse "go is not installed (mise where go)"
+gopls=$(cd ~ && mise which gopls 2>/dev/null) || refuse "gopls is not installed (mise which gopls)"
+export GOROOT=$goroot
+PATH=$goroot/bin:$PATH
+exec "$gopls"

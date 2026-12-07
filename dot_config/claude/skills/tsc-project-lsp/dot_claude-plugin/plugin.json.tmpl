@@ -1,0 +1,20 @@
+{
+  "name": "tsc-project-lsp",
+  "version": "1.0.0",
+  "description": "TypeScript/JavaScript LSP (tsc --lsp of TypeScript 7) from the project's node_modules, the same as Neovim. Started by ~/.local/bin/tsc-claude",
+  "lspServers": {
+    "tsc": {
+      "command": "{{ .chezmoi.homeDir }}/.local/bin/tsc-claude",
+      "extensionToLanguage": {
+        ".ts": "typescript",
+        ".tsx": "typescriptreact",
+        ".mts": "typescript",
+        ".cts": "typescript",
+        ".js": "javascript",
+        ".jsx": "javascriptreact",
+        ".mjs": "javascript",
+        ".cjs": "javascript"
+      }
+    }
+  }
+}

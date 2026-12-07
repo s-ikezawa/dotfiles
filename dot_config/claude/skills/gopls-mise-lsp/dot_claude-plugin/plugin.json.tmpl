@@ -1,0 +1,11 @@
+{
+  "name": "gopls-mise-lsp",
+  "version": "1.0.0",
+  "description": "Go LSP (gopls) from the global mise config, the same as Neovim. Started by ~/.local/bin/gopls-claude",
+  "lspServers": {
+    "gopls": {
+      "command": "{{ .chezmoi.homeDir }}/.local/bin/gopls-claude",
+      "extensionToLanguage": { ".go": "go" }
+    }
+  }
+}
