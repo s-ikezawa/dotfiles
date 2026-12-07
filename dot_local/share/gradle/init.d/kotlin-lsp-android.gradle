@@ -1,0 +1,45 @@
+// Kotlin の LSP（kotlin-lsp）が Android のプロジェクトを読み込むときに、リソースの R クラスを見えるようにする。
+// Gradle は GRADLE_USER_HOME/init.d の *.gradle を、どのビルドの前にも読む。kotlin-lsp の読み込みのときだけ動かし、
+// ふだんのビルド（./gradlew・android build）では何もしない。
+//
+// kotlin-lsp（271.3588.0 で確かめた）は R クラスを、ビルドが作る R.jar から読む。次の 2 つが足りない。
+//   - アプリ（com.android.application）: R.jar を自分では作らない。clone した直後や clean のあとは R.jar が無く、
+//     R がすべて解決できない（Unresolved reference 'R'）。無いときは、読み込みの前に作らせる
+//   - ライブラリ（com.android.library）: R.jar があっても読まない（https://github.com/Kotlin/kotlin-lsp/issues/280 。
+//     アプリの R.jar を作るタスクしか見ていない）。R.jar を compileOnly の依存に足して、ほかのライブラリと同じように読ませる
+// R.jar を作るタスクが失敗すると（リソースの書き間違いなど）、読み込み全体が失敗し、どのファイルも解析されなくなる
+// （https://github.com/Kotlin/kotlin-lsp/issues/283）。そのため、R.jar が無いときだけ作らせる。
+// kotlin-lsp は debug の版（variant）を読み込むので、debug の版だけを扱う。
+//
+// kotlin-lsp が Android の R を読めるようになったら、このファイルを消す。
+
+// kotlin-lsp は読み込みのとき、この system property を true にして Gradle を動かす
+if (System.getProperty('com.jetbrains.ls.imports.gradle') != 'true') return
+
+allprojects { p ->
+  // 読み込みのときに kotlin-lsp が動かすタスク（kotlin-lsp が足す）。R.jar を作るタスクを、これより先に動かす
+  def beforeImport = { taskName, rJar ->
+    p.tasks.matching { it.name == 'prepareKotlinIdeaImport' }.configureEach { t ->
+      if (!rJar.get().asFile.exists()) {
+        t.dependsOn(p.tasks.matching { it.name == taskName })
+      }
+    }
+  }
+
+  p.plugins.withId('com.android.application') {
+    p.androidComponents.onVariants(p.androidComponents.selector().withBuildType('debug')) { v ->
+      def name = v.name.capitalize()
+      beforeImport("process${name}Resources",
+        p.layout.buildDirectory.file("intermediates/compile_and_runtime_r_class_jar/${v.name}/process${name}Resources/R.jar"))
+    }
+  }
+
+  p.plugins.withId('com.android.library') {
+    p.androidComponents.onVariants(p.androidComponents.selector().withBuildType('debug')) { v ->
+      def name = v.name.capitalize()
+      def rJar = p.layout.buildDirectory.file("intermediates/compile_r_class_jar/${v.name}/generate${name}RFile/R.jar")
+      p.dependencies.add("${v.name}CompileOnly", p.files(rJar))
+      beforeImport("generate${name}RFile", rJar)
+    }
+  }
+}

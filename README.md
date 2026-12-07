@@ -218,6 +218,10 @@ android emulator start medium_phone          # 起動し終わるまで待って
 - SDK のライセンスに一度同意すれば、プロジェクトに要る platforms・build-tools はビルドのときに Gradle が入れる。
 - Gradle を動かす JDK はアプリの `mise.toml` で決める。
 - GUI から起動した Neovim・Claude Code の Kotlin の LSP には `.zshenv` の環境変数が無いので、起動するときに同じ置き場所を渡している。
+- Kotlin の LSP（kotlin-lsp）は Android のプロジェクトも読み込むが、リソースの `R` クラスは、ビルドが作る `R.jar` が無いと解決できない。
+  ライブラリのモジュールでは、`R.jar` があっても読まない。`~/.local/share/gradle/init.d/kotlin-lsp-android.gradle` で、kotlin-lsp が
+  読み込むときだけ、`R.jar` が無ければ作らせ、ライブラリの `R.jar` を依存に足している（ふだんのビルドでは何もしない）。
+  clean したあとに `R` が解決できなくなったら、サーバーを使っている Neovim・Claude Code を閉じて開き直す（サーバーが、起動したときに `R.jar` が無かったことを覚えている）。
 - `android` は使い方の統計を Google に送る。止めるには毎回 `--no-metrics` を付けるか、`~/.androidrc` に `--no-metrics` と書く
   （`~/.androidrc` は置き場所を変えられないので置いていない）。
 
