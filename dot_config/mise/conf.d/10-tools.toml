@@ -95,3 +95,17 @@ kotlin-lsp = "latest"
 # そのあとは Gradle に要る SDK の版（platforms・build-tools）を、ビルドのときに Gradle が自分で入れる。
 # Gradle を動かす JDK は、アプリの mise.toml で決める
 android-cli = "latest"
+
+# Python。Claude Code がデータの加工や確認に使うので、プロジェクトの外でも動くよう全体に入れる
+# （macOS の /usr/bin/python3 は Xcode に付いてくる古い版）。アプリで使う版は、アプリの mise.toml で決める。
+# pip のキャッシュと REPL の履歴の置き場所は .zshenv で XDG に寄せている
+python = "latest"
+
+# Python のパッケージと仮想環境を扱う（uv）。uvx で Python 製の CLI や MCP サーバーを、入れずにその場で動かせる。
+# macOS でも XDG の場所を使う（キャッシュは ~/.cache/uv、uv python install の Python と uv tool install の道具は ~/.local/share/uv、
+# 道具を動かすコマンドは ~/.local/bin）
+uv = "latest"
+
+# Node.js。npx で Node 製の CLI や MCP サーバーを動かすので、プロジェクトの外でも動くよう全体に入れる。
+# アプリで使う版は、アプリの mise.toml で決める。npm のキャッシュ・設定と REPL の履歴の置き場所は .zshenv で XDG に寄せている
+node = "latest"
