@@ -1,0 +1,125 @@
+#!/bin/bash
+# Claude Code から TypeScript・JavaScript の LSP（TypeScript 7 の tsc --lsp）を使うための起動コマンド。
+# Claude Code のプラグイン（~/.config/claude/skills/tsc-project-lsp）が、TypeScript・JavaScript のファイルを初めて扱うときに起動する。
+#
+# Neovim（~/.config/nvim/lsp/tsc.lua）と同じく、プロジェクトに入っている TypeScript（node_modules/typescript）の tsc を使う。
+# mise で全体に入れたものを使うと、プロジェクトが決めた版とずれて、間違いの出方が CI や他の人と変わることがある。
+# 探し方・本体の探し方は Neovim の設定と同じにしている。片方を変えたら、もう片方も変える。
+#
+# Claude Code はこのコマンドを、起動したフォルダで動かし、そのフォルダを root にする（変えられない）。サーバーも 1 つだけ。
+# - 起動したフォルダから上へリポジトリの一番上（.git）まで探し、いちばん近い TypeScript を使う。
+# - 上に無ければ（モノレポの一番上で起動して、TypeScript はアプリごとに入れている、など）、下のフォルダの package.json から
+#   TypeScript を探し、TypeScript 7 以降のうちいちばん新しい版を使う。tsc は開いたファイルに合う tsconfig.json を自分で見つけるので、
+#   別のアプリのファイルもそのサーバーで読める。アプリの版が違うと、間違いの出方がそのアプリの版と少し変わることがある。
+# TypeScript 7 より前の版には --lsp が無いので、起動しない。起動しなかった理由は標準エラーに書く。
+# Claude Code の画面には出ず、`claude --debug` のログに残る。
+set -u
+
+# Claude Code はシンボリックリンクを解いたパスを root として送る
+root=$(pwd -P)
+
+refuse() {
+  echo "tsc: $*" >&2
+  exit 1
+}
+
+# tsc の本体のパッケージ名。typescript の getExePath.js と同じく、Node.js の process.platform・process.arch の名前にする
+case $(uname -s) in
+  Darwin) os=darwin ;;
+  Linux) os=linux ;;
+  *) os='' ;;
+esac
+case $(uname -m) in
+  arm64 | aarch64) arch=arm64 ;;
+  x86_64) arch=x64 ;;
+  *) arch='' ;;
+esac
+
+# $1 から上へたどって、最初に .git がある（リポジトリの一番上の）フォルダ
+repo_of() {
+  local d=$1
+  while :; do
+    [[ -e $d/.git ]] && {
+      echo "$d"
+      return
+    }
+    [[ $d == / ]] && return
+    d=$(dirname "$d")
+  done
+}
+
+# $1 から上へ $2 まで探して、いちばん近い node_modules/typescript の実際の場所
+nearest_typescript() {
+  local d=$1
+  while :; do
+    if [[ -f $d/node_modules/typescript/package.json ]]; then
+      (cd "$d/node_modules/typescript" && pwd -P)
+      return
+    fi
+    [[ $d == "$2" || $d == / ]] && return
+    d=$(dirname "$d")
+  done
+}
+
+# TypeScript の版（package.json の最初の "version"）。jq や Node.js は GUI から起動したときの PATH に無いことがあるので使わない
+version_of() {
+  grep -m1 -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$1/package.json" | sed 's/.*"\([^"]*\)"$/\1/'
+}
+
+# TypeScript から、tsc の本体を探す。Node.js が require するときと同じく、typescript/lib から上へ、
+# それぞれのフォルダの node_modules/@typescript/<本体のパッケージ> を探す（pnpm では隣、npm では一番上の node_modules にある）
+exe_of() {
+  [[ -n $os && -n $arch ]] || return
+  local d=$1/lib exe
+  while :; do
+    if [[ $(basename "$d") != node_modules ]]; then
+      exe=$d/node_modules/@typescript/typescript-$os-$arch/lib/tsc
+      if [[ -x $exe ]]; then
+        echo "$(cd "$(dirname "$exe")" && pwd -P)/tsc"
+        return
+      fi
+    fi
+    [[ $d == / ]] && return
+    d=$(dirname "$d")
+  done
+}
+
+# 下のフォルダの package.json ごとに、使う TypeScript の実際の場所を並べる（同じものは 1 つにする）。
+# リポジトリの中なら git が無視しない package.json だけを見る（node_modules やビルドの出力を探さずに済む）
+typescripts_below() {
+  local files
+  if [[ -n $repo ]]; then
+    files=$(git -C "$root" ls-files --cached --others --exclude-standard -- '*package.json' 2>/dev/null)
+  else
+    files=$(cd "$root" && find . -maxdepth 4 -name node_modules -prune -o -name package.json -print 2>/dev/null)
+  fi
+  echo "$files" | grep -v -e '^$' -e '/node_modules/' | while read -r f; do
+    nearest_typescript "$root/$(dirname "$f")" "$root"
+  done | sort -u
+}
+
+repo=$(repo_of "$root")
+typescript=$(nearest_typescript "$root" "${repo:-/}")
+if [[ -n $typescript ]]; then
+  version=$(version_of "$typescript")
+  ((${version%%.*} >= 7)) || refuse "TypeScript $version in $typescript has no --lsp (needs 7 or later)"
+else
+  found=$(typescripts_below | while read -r t; do
+    v=$(version_of "$t")
+    ((${v%%.*} >= 7)) && printf '%s\t%s\n' "$v" "$t"
+  done | sort -t $'\t' -k1,1V)
+  [[ -n $found ]] || refuse "no TypeScript 7 or later in node_modules under $root"
+  version=$(echo "$found" | tail -1 | cut -f1)
+  typescript=$(echo "$found" | tail -1 | cut -f2)
+  others=$(echo "$found" | cut -f1 | grep -v -x -F "$version" | sort -u | tr '\n' ' ')
+  [[ -n $others ]] && echo "tsc: using TypeScript $version in $typescript (also found: $others)" >&2
+fi
+
+# 起動するのは tsc の本体。node_modules/.bin/tsc や typescript の bin/tsc は本体を探して起動するだけの Node.js のスクリプトで、
+# GUI から起動したときの PATH には Node.js が無いことがある。本体が見つからないときだけ bin/tsc を使う
+tsc=$(exe_of "$typescript")
+if [[ -z $tsc ]]; then
+  command -v node >/dev/null || refuse "no native tsc for $os-$arch next to $typescript, and node is not in PATH"
+  tsc=$typescript/bin/tsc
+fi
+exec "$tsc" --lsp --stdio
