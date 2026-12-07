@@ -73,7 +73,10 @@ root_of() {
 }
 
 expected=$(root_of "$root")
-if [[ -z $expected ]]; then
+if [[ $root == /private/tmp/* ]]; then
+  # 索引作りが終わらずにくり返す（kotlin-lsp の不具合。ログも溜まり続ける）
+  refuse "kotlin-lsp keeps re-indexing projects under /tmp"
+elif [[ -z $expected ]]; then
   refuse "no Gradle/Maven build or .vscode/settings.json intellij.projects in $root"
 elif [[ $expected != "$root" ]]; then
   refuse "start Claude Code in $expected to use the Kotlin LSP (started in $root)"

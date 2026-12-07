@@ -18,7 +18,8 @@
 -- 下の init_options の subproject で、サーバーがこのファイルを読む（無ければ、root のビルドをそのまま読み込む）。
 --
 -- 試用版（EAP）なので期限がある。期限が近いと、1 日 1 回、Neovim で知らせる。
--- /tmp（/private/tmp）の下のプロジェクトでは、索引作りが終わらない（kotlin-lsp の不具合）。そこでは使わない。
+-- /tmp（/private/tmp）の下のプロジェクトでは、索引作りが終わらずにくり返す（kotlin-lsp の不具合。ログも溜まり続ける）。
+-- そこでは知らせずに LSP を始めない。
 
 -- ホーム。vim.system の結果を受け取る関数の中では vim.env を読めない（fast event）ので、先に読んでおく
 local home = assert(vim.env.HOME)
@@ -217,7 +218,7 @@ return {
     local root = root_of(file)
     -- Claude Code はシンボリックリンクを解いたパスを root として送る（サーバーはそのパスで分ける）ので、合わせる
     root = root and vim.uv.fs_realpath(root)
-    if not root then
+    if not root or vim.startswith(root, "/private/tmp/") then
       return
     end
     -- 起動中の印を待っているあいだに、バッファが閉じられることがある
