@@ -40,3 +40,41 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
+-- Kotlin のライブラリの定義へ飛んだ先を開く。kotlin-lsp は、ライブラリのソース（Gradle が落とした -sources.jar や、
+-- JDK の src.zip の中）を jar:///…/kotlin-stdlib-2.4.21-sources.jar!/…/Console.kt のような名前で返す。
+-- Neovim はこの名前のファイルを読めず、空のバッファになるので、kotlin-lsp の decompile コマンドで中身を出してもらう。
+-- 使うサーバーは飛ぶ前のバッファのもの（定義へ飛んだときも、ファイルを選んで開いたときも、飛ぶ前のバッファは直前のバッファ（#））。
+-- 今のバッファも見るのは、バッファを表に出さずに読み込んだときのため。見つからなければ、動いている kotlin のサーバーのどれか
+vim.api.nvim_create_autocmd("BufReadCmd", {
+  group = vim.api.nvim_create_augroup("config_lsp_jar", { clear = true }),
+  pattern = { "jar://*", "jrt://*" },
+  desc = "Kotlin のライブラリのソースを kotlin-lsp から出す",
+  callback = function(args)
+    -- ファイルではないバッファにする。中身を出せなかったときも、:w で jar:// という名前のファイルを作らないように、先に決める
+    vim.bo[args.buf].buftype = "nofile"
+    vim.bo[args.buf].swapfile = false
+    local client
+    for _, from in ipairs({ vim.fn.bufnr("#"), vim.api.nvim_get_current_buf() }) do
+      if not client and from ~= args.buf and from > 0 then
+        client = vim.lsp.get_clients({ bufnr = from, name = "kotlin" })[1]
+      end
+    end
+    client = client or vim.lsp.get_clients({ name = "kotlin" })[1]
+    local response = client
+      and client:request_sync("workspace/executeCommand", { command = "decompile", arguments = { args.match } }, 10000, args.buf)
+    local result = response and response.result
+    if not client or type(result) ~= "table" or type(result.code) ~= "string" then
+      local reason = response and response.err and (" (" .. response.err.message .. ")") or ""
+      vim.notify("ライブラリのソースを開けませんでした: " .. args.match .. reason, vim.log.levels.WARN)
+      vim.bo[args.buf].modifiable = false
+      return
+    end
+    vim.api.nvim_buf_set_lines(args.buf, 0, -1, false, vim.split(result.code, "\n", { plain = true }))
+    vim.bo[args.buf].modifiable = false
+    vim.bo[args.buf].readonly = true
+    vim.bo[args.buf].filetype = result.language == "java" and "java" or "kotlin"
+    -- vim.lsp.enable はファイルではないバッファ（buftype=nofile）では LSP を始めないので、中身を出したサーバーにつなぐ。
+    -- つなぐと、そこからさらに定義へ飛べる
+    vim.lsp.buf_attach_client(args.buf, client.id)
+  end,
+})
