@@ -53,6 +53,9 @@ vim.api.nvim_create_autocmd("BufReadCmd", {
     -- ファイルではないバッファにする。中身を出せなかったときも、:w で jar:// という名前のファイルを作らないように、先に決める
     vim.bo[args.buf].buftype = "nofile"
     vim.bo[args.buf].swapfile = false
+    -- :e で読み直すときは、前に読んだときの書き換えられない状態が残っているので戻す
+    vim.bo[args.buf].modifiable = true
+    vim.bo[args.buf].readonly = false
     local client
     for _, from in ipairs({ vim.fn.bufnr("#"), vim.api.nvim_get_current_buf() }) do
       if not client and from ~= args.buf and from > 0 then
@@ -64,7 +67,10 @@ vim.api.nvim_create_autocmd("BufReadCmd", {
       and client:request_sync("workspace/executeCommand", { command = "decompile", arguments = { args.match } }, 10000, args.buf)
     local result = response and response.result
     if not client or type(result) ~= "table" or type(result.code) ~= "string" then
-      local reason = response and response.err and (" (" .. response.err.message .. ")") or ""
+      local reason = not client and "（Kotlin の LSP が動いていない）"
+        or not response and "（10 秒で返事が無い）"
+        or response.err and ("（" .. response.err.message .. "）")
+        or ""
       vim.notify("ライブラリのソースを開けませんでした: " .. args.match .. reason, vim.log.levels.WARN)
       vim.bo[args.buf].modifiable = false
       return
