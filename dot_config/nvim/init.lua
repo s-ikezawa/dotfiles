@@ -11,6 +11,7 @@ require("config.options")
 require("config.keymaps")
 require("config.readonly")
 require("config.autoreload")
+require("config.quit")
 require("config.lsp")
 
 require("plugins.colorscheme")
