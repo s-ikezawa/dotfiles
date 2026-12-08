@@ -23,5 +23,25 @@ map("x", ">", ">gv", { desc = "字下げを増やす" })
 map("n", "<leader>w", "<Cmd>write<CR>", { desc = "保存" })
 map("n", "<leader>q", "<Cmd>quit<CR>", { desc = "ウィンドウを閉じる" })
 
+-- Claude Code に貼るファイルの場所をクリップボードに入れる（@パス#L行 の形）
+map("n", "<leader>ay", function()
+  local ref = "@" .. vim.fn.expand("%:.")
+  vim.fn.setreg("+", ref)
+  vim.notify(ref)
+end, { desc = "場所をコピー（ファイル）" })
+map("n", "<leader>aY", function()
+  local ref = ("@%s#L%d"):format(vim.fn.expand("%:."), vim.fn.line("."))
+  vim.fn.setreg("+", ref)
+  vim.notify(ref)
+end, { desc = "場所をコピー（カーソルの行）" })
+map("x", "<leader>ay", function()
+  local s, e = vim.fn.line("v"), vim.fn.line(".")
+  if s > e then s, e = e, s end
+  local ref = ("@%s#L%d-%d"):format(vim.fn.expand("%:."), s, e)
+  vim.fn.setreg("+", ref)
+  vim.notify(ref)
+  vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "n", false)
+end, { desc = "場所をコピー（選んだ範囲）" })
+
 -- ターミナル（:terminal）の入力から、Esc を 2 回でノーマルモードに戻る（既定は ctrl+\ ctrl+n）
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "ターミナルからノーマルモードへ" })
