@@ -69,6 +69,23 @@ export EDITOR="$HOME/.local/bin/nvim-edit"
 export VISUAL=$EDITOR
 
 # ---------------------------------------------------------------------------
+# 色のテーマ（Neovim・Rex と揃えて Catppuccin Mocha にする）
+# ---------------------------------------------------------------------------
+# eza の色は ~/.config/eza/theme.yml に置く（https://github.com/catppuccin/eza の
+# themes/mocha/catppuccin-mocha-mauve.yml をそのまま置いたもの。MIT License）。macOS の eza は XDG_CONFIG_HOME を見ず
+# ~/Library/Application Support/eza を探すので、置き場所を指定する。
+export EZA_CONFIG_DIR="$XDG_CONFIG_HOME/eza"
+
+# fzf の色（https://github.com/catppuccin/fzf の themes/catppuccin-fzf-mocha.sh の値。MIT License）。
+# .zshrc でなくここに書くのは、Rex の ctrl+q g（ghq-session.sh）の fzf が zsh -c で動き、.zshenv しか読まないため。
+export FZF_DEFAULT_OPTS=" \
+--color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
+--color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
+--color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8 \
+--color=selected-bg:#45475A \
+--color=border:#6C7086,label:#CDD6F4"
+
+# ---------------------------------------------------------------------------
 # Claude Code
 # ---------------------------------------------------------------------------
 # 設定・履歴などの置き場所（既定は ~/.claude と ~/.claude.json）を XDG に寄せる。
