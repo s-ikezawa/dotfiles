@@ -87,6 +87,22 @@ Lua のアクションの中には端末が無く fzf を動かせないので�
 選んだセッションへの切り替えは CLI（`rex -C <client> do session.select`）で行うので、Rex のアプリの
 Remote Control（Settings → General）をオンにしておく必要がある。`30-macos.toml` で `rex.client.remoteControl = true` にしている。
 
+## テーマ
+
+ダークのテーマを Catppuccin Mocha にしている。テーマのファイルは `~/.config/rex/themes/catppuccin-mocha.conf`
+（[catppuccin/ghostty](https://github.com/catppuccin/ghostty) の `themes/catppuccin-mocha.conf` をそのまま置いたもの。MIT License）。
+
+Rex はテーマを `init.lua` では選べず、取り込んだテーマを defaults の `Workspace.customThemes` に保存する。
+テーマの ID（`Workspace.darkThemeID`）は取り込むたびに変わり、同じファイルを取り込み直すと別のテーマ（`Imported Theme 2`）として増える。
+そのため chezmoi では取り込まず、新しい Mac では一度だけ次のコマンドで取り込む（Remote Control をオンにしておく）。
+
+```bash
+rex -C <クライアント> do client.theme.import path="$HOME/.config/rex/themes/catppuccin-mocha.conf"
+```
+
+`<クライアント>` は `rex client ls` の KIND が `app` の行の ID。取り込むと、そのテーマがダークのテーマになる。
+名前は `Imported Theme` になるので、変えたいときはコマンドパレットのテーマの編集で変える。
+
 参考（Rex 公式ドキュメント）:
 
 - [Configuration File](https://www.superlogical.com/rex/docs/customize/config) — `init.lua` の置き場所と読み直し方
