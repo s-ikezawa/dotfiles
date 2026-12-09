@@ -117,7 +117,7 @@ if (( $+commands[starship] )); then
 fi
 
 # ---------------------------------------------------------------------------
-# eza・zoxide
+# eza・zoxide・入力の補助
 # ---------------------------------------------------------------------------
 # 人が使うシェルでだけ有効にする。Claude Code はこのファイルを読んで alias や関数を取り込むので、
 # そのままだと Claude Code の ls が GNU 版でなく eza になり、移動したフォルダも zoxide に記録される。
@@ -131,6 +131,14 @@ if [[ -z $CLAUDECODE ]]; then
   fi
 
   # z <名前の一部> でよく行くフォルダへ移る（zi なら fzf で選ぶ）。
-  # cd を見張る仕組みをほかの設定に上書きされないよう、最後に読み込む。
+  # cd を見張る仕組みをほかの設定に上書きされないよう、プロンプトなどの設定より後に読み込む。
   (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+
+  # 履歴から続きを薄く出し、→（または ctrl+e）で確定する。
+  [[ -r $HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+    source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+
+  # 入力中のコマンドに色を付ける。キーに割り当てた操作を包んで動くので、ほかのものより後、最後に読み込む。
+  [[ -r $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+    source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi

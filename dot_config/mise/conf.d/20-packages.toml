@@ -24,6 +24,10 @@
 "brew:diffutils" = { os = "macos" }  # diff・cmp（diff --color など。macOS の diff は版が古い）
 "brew:make" = { os = "macos" }       # make（macOS の make は 3.81 と古く、.ONESHELL などが使えない）
 
+# zsh の入力の補助。.zshrc で source する。
+"brew:zsh-autosuggestions" = { os = "macos" }      # 履歴から続きを薄く出し、→ で確定する
+"brew:zsh-syntax-highlighting" = { os = "macos" }  # 入力中のコマンドに色を付ける（無いコマンドは赤）
+
 # ---------------------------------------------------------------------------
 # 開発
 # ---------------------------------------------------------------------------
