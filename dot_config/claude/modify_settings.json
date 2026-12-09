@@ -25,6 +25,11 @@ printf '%s\n' "$current" | /usr/bin/jq '
   # 入力欄に灰色で出る「次に打つプロンプト」の候補（プロンプトサジェスト）を出さない。
   | .promptSuggestionEnabled = false
 
+  # どのプロジェクトでも auto モードで始める（安全性の判定が、確認なしで通してよい操作を決める）。
+  # "auto" はユーザーの設定にしか書けない（リポジトリの .claude/settings.json に書いても無視される）のでここで指定する。
+  # 下の permissions.ask・permissions.deny は auto モードでも効く。
+  | .permissions.defaultMode = "auto"
+
   # 使わないスキルを止める（"off" にすると一覧に出ず、Claude からも見えない）。/skills で止めると
   # 起動したリポジトリの .claude/settings.local.json に書かれ、ほかのリポジトリでは出てくるので、ここで止める。
   #   computer-use・built-in-browser・docs  デスクトップアプリや docs のコネクタが前提。ターミナルの CLI では使わない
@@ -33,8 +38,10 @@ printf '%s\n' "$current" | /usr/bin/jq '
   #   morning・import-memory              朝のまとめ・ほかの AI のメモリの取り込みは使わない
   #   claude-approvals                    GitHub App の承認ポリシーを使っていない
   #   artifact-*                          claude.ai にページを公開する Artifact ツール用。資料はファイルに書けば足りる
+  #   deep-research                       調べものは imozuru を使う。説明文が重なり、どちらが呼ばれるか揺れる
   # /skills で足したものは残し、ここで書いたキーだけを上書きする。
   | .skillOverrides = ((.skillOverrides // {}) + {
+      "anthropic-skills:deep-research": "off",
       "anthropic-skills:computer-use": "off",
       "anthropic-skills:built-in-browser": "off",
       "anthropic-skills:docs": "off",
