@@ -16,6 +16,7 @@ require("config.lsp")
 
 require("plugins.colorscheme")
 require("plugins.treesitter")
+require("plugins.icons")
 require("plugins.snacks")
 require("plugins.noice")
 require("plugins.minidiff")
