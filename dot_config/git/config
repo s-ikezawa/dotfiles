@@ -1,3 +1,68 @@
+# ---- コミットする人 ----
+# 名前とメールはリポジトリの置き場所（ghq の ~/Projects/<ホスト>/<オーナー>/）で分けるので、ここには書かない。
+# どれにも当たらないリポジトリでは、ホスト名などから名前とメールを作らず、コミットをエラーで止める。
+[user]
+	useConfigOnly = true
+
+# 個人のリポジトリ。chezmoi のソースは ~/Projects の外に clone されるので、別に足す。
+[includeIf "gitdir:~/Projects/github.com/s-ikezawa/"]
+	path = users/s-ikezawa.config
+[includeIf "gitdir:~/.local/share/chezmoi/"]
+	path = users/s-ikezawa.config
+
+# ---- ghq ----
 # ghq で clone する場所。~/Projects/<ホスト>/<オーナー>/<リポジトリ> に揃える（既定は ~/ghq）。
 [ghq]
 	root = ~/Projects
+
+# ---- 差分の表示（delta） ----
+# git の出力を delta に通して、単語単位の色分けと行番号を付ける。
+# git add -p でも同じ見た目にする（diffFilter は色だけ付ける。行の数を変えると git add -p が壊れる）。
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+# n / N で次・前のファイルに飛べるようにする。
+[delta]
+	navigate = true
+	line-numbers = true
+# 移動しただけの行を、消した行・足した行と別の色で出す。
+[diff]
+	colorMoved = default
+	# 波括弧や空行がずれた差分になりにくいアルゴリズム。
+	algorithm = histogram
+
+# ---- ブランチ・pull・push ----
+[init]
+	defaultBranch = main
+# 早送りできないときは止める。rebase か merge かはその場で決める（PR は merge commit でマージする運用）。
+[pull]
+	ff = only
+# 新しいブランチの初回の push で -u を付けなくても、同じ名前のリモートのブランチを追う。
+[push]
+	autoSetupRemote = true
+# リモートで消えたブランチの追跡用の参照を、fetch のたびに消す。
+[fetch]
+	prune = true
+# git branch は最近コミットしたブランチを先に出す。
+[branch]
+	sort = -committerdate
+# git tag は v1.10 を v1.9 の後に並べる。
+[tag]
+	sort = version:refname
+
+# ---- コミット・rebase・マージ ----
+# コミットメッセージを書くエディタに差分も出す。
+[commit]
+	verbose = true
+# 作業中の変更があっても rebase できるように、前後で自動で stash する。
+# fixup! / squash! のコミットを、git rebase -i で自動で並べ替える。
+[rebase]
+	autoStash = true
+	autoSquash = true
+# コンフリクトの印に、共通の祖先の内容も出す（zdiff3 は両側で同じ行を印の外に出す）。
+[merge]
+	conflictStyle = zdiff3
+# 一度解いたコンフリクトの解き方を覚えて、同じコンフリクトに当てる。
+[rerere]
+	enabled = true
