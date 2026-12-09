@@ -1,0 +1,4 @@
+# bat の設定。コマンドの引数と同じ書き方で、1 行に 1 つ書く。https://github.com/sharkdp/bat#configuration-file
+# 色のテーマは Neovim・Rex と揃えて Catppuccin Mocha にする（bat に最初から入っている）。
+# fzf のプレビュー（rgf、Rex の ghq の選択）もこの色になる。
+--theme="Catppuccin Mocha"

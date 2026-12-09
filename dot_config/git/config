@@ -23,7 +23,13 @@
 [interactive]
 	diffFilter = delta --color-only
 # n / N で次・前のファイルに飛べるようにする。
+# 色は Neovim・Rex と揃えて Catppuccin Mocha にする。catppuccin.gitconfig は
+# https://github.com/catppuccin/delta のファイルをそのまま置いたもの（MIT License）で、4 つの種類の
+# [delta "catppuccin-<種類>"] が入っている。features でそのうちの mocha を使う。
+[include]
+	path = catppuccin.gitconfig
 [delta]
+	features = catppuccin-mocha
 	navigate = true
 	line-numbers = true
 # 移動しただけの行を、消した行・足した行と別の色で出す。
