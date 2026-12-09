@@ -4,9 +4,14 @@
 vim.pack.add({ { src = "https://github.com/catppuccin/nvim", name = "catppuccin" } })
 
 -- 入れたプラグイン用の色は、Catppuccin が vim.pack の一覧から見つけて自動で当てる（auto_integrations）。
--- noice.nvim は見つける対応表に無く自動では当たらないので、ここで有効にする。
+-- ただし作った色はキャッシュされ、作り直すのは setup の中身か Catppuccin の版が変わったときだけなので、
+-- あとから入れたプラグインは見つかっても色が当たらない。プラグインを足したら、ここにも書いて作り直させる。
+-- noice.nvim は、見つけるための対応表にも無い。
 require("catppuccin").setup({
   flavour = "mocha",
-  integrations = { noice = true },
+  integrations = {
+    noice = true,
+    which_key = true,
+  },
 })
 vim.cmd.colorscheme("catppuccin")
