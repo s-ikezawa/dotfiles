@@ -25,6 +25,29 @@ printf '%s\n' "$current" | /usr/bin/jq '
   # 入力欄に灰色で出る「次に打つプロンプト」の候補（プロンプトサジェスト）を出さない。
   | .promptSuggestionEnabled = false
 
+  # 使わないスキルを止める（"off" にすると一覧に出ず、Claude からも見えない）。/skills で止めると
+  # 起動したリポジトリの .claude/settings.local.json に書かれ、ほかのリポジトリでは出てくるので、ここで止める。
+  #   computer-use・built-in-browser・docs  デスクトップアプリや docs のコネクタが前提。ターミナルの CLI では使わない
+  #   chrome-browser・claude-in-chrome     Chrome の拡張機能を使っていない
+  #   docx・pdf・pptx・xlsx               Office のファイルを作らない（PDF は Read で直接読める）
+  #   morning・import-memory              朝のまとめ・ほかの AI のメモリの取り込みは使わない
+  #   claude-approvals                    GitHub App の承認ポリシーを使っていない
+  # /skills で足したものは残し、ここで書いたキーだけを上書きする。
+  | .skillOverrides = ((.skillOverrides // {}) + {
+      "anthropic-skills:computer-use": "off",
+      "anthropic-skills:built-in-browser": "off",
+      "anthropic-skills:docs": "off",
+      "anthropic-skills:chrome-browser": "off",
+      "claude-in-chrome": "off",
+      "anthropic-skills:docx": "off",
+      "anthropic-skills:pdf": "off",
+      "anthropic-skills:pptx": "off",
+      "anthropic-skills:xlsx": "off",
+      "anthropic-skills:morning": "off",
+      "anthropic-skills:import-memory": "off",
+      "claude-approvals": "off"
+    })
+
   # 秘密の情報が入るファイルを Claude に読ませない（permissions.deny）。どのモードでも効き、allow では打ち消せない。
   # Read を禁止すると、そのファイルへの Edit・Write と、cat・head・tail・sed などのコマンドでの読み込みも止まる。
   # ただし grep -r や、Python などのスクリプトがファイルを開くのは止まらないので、万全ではない。
