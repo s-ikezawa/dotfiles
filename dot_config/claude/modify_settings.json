@@ -38,8 +38,10 @@ printf '%s\n' "$current" | /usr/bin/jq '
   #   morning・import-memory              朝のまとめ・ほかの AI のメモリの取り込みは使わない
   #   claude-approvals                    GitHub App の承認ポリシーを使っていない
   #   artifact-*                          claude.ai にページを公開する Artifact ツール用。資料はファイルに書けば足りる
+  #   deep-research                       調べものは imozuru を使う。説明文が重なり、どちらが呼ばれるか揺れる
   # /skills で足したものは残し、ここで書いたキーだけを上書きする。
   | .skillOverrides = ((.skillOverrides // {}) + {
+      "anthropic-skills:deep-research": "off",
       "anthropic-skills:computer-use": "off",
       "anthropic-skills:built-in-browser": "off",
       "anthropic-skills:docs": "off",
