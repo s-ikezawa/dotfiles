@@ -178,6 +178,11 @@ if [[ -z $CLAUDECODE ]]; then
     source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 
   # 入力中のコマンドに色を付ける。キーに割り当てた操作を包んで動くので、ほかのものより後、最後に読み込む。
-  [[ -r $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+  # 色は Neovim・Rex と揃えて Catppuccin Mocha にする。色のファイルは https://github.com/catppuccin/zsh-syntax-highlighting
+  # の themes/catppuccin_mocha-zsh-syntax-highlighting.zsh をそのまま置いたもの（MIT License）で、
+  # zsh-syntax-highlighting より前に読む必要がある。
+  if [[ -r $HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source "$ZDOTDIR/catppuccin_mocha-zsh-syntax-highlighting.zsh"
     source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+  fi
 fi
