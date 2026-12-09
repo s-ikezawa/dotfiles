@@ -1,3 +1,16 @@
+# ---- コミットする人 ----
+# 名前とメールはリポジトリの置き場所（ghq の ~/Projects/<ホスト>/<オーナー>/）で分けるので、ここには書かない。
+# どれにも当たらないリポジトリでは、ホスト名などから名前とメールを作らず、コミットをエラーで止める。
+[user]
+	useConfigOnly = true
+
+# 個人のリポジトリ。chezmoi のソースは ~/Projects の外に clone されるので、別に足す。
+[includeIf "gitdir:~/Projects/github.com/s-ikezawa/"]
+	path = users/s-ikezawa.config
+[includeIf "gitdir:~/.local/share/chezmoi/"]
+	path = users/s-ikezawa.config
+
+# ---- ghq ----
 # ghq で clone する場所。~/Projects/<ホスト>/<オーナー>/<リポジトリ> に揃える（既定は ~/ghq）。
 [ghq]
 	root = ~/Projects
