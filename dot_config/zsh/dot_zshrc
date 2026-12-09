@@ -33,6 +33,20 @@ bindkey -e
 # 送った ctrl+q（push-line）も、ctrl+s（履歴を前方へ検索）も効かない。
 setopt no_flow_control
 
+# 入力行の # 以降をコメントとして扱う（既定では対話シェルだけ扱わず、コメント付きで貼ったコマンドがエラーになる）。
+setopt interactive_comments
+
+# ctrl+w・alt+b/f などで単語とみなす文字から / を外し、パスを 1 段ずつ消したり移動したりできるようにする。
+WORDCHARS=${WORDCHARS//\/}
+
+# ctrl+x ctrl+e で、入力中のコマンドを VISUAL（nvim-edit）で編集する。保存して閉じると入力行に戻る。
+autoload -Uz edit-command-line
+zle -N edit-command-line
+bindkey '^X^E' edit-command-line
+
+# cd するたびに前のフォルダを積んでおき、cd -<Tab> で選んで戻れるようにする。同じフォルダは 1 つだけ残す。
+setopt auto_pushd pushd_ignore_dups
+
 # ---------------------------------------------------------------------------
 # mise
 # ---------------------------------------------------------------------------
@@ -56,6 +70,14 @@ setopt no_flow_control
   autoload -Uz compinit
   compinit -d "$dir/zcompdump-$ZSH_VERSION"
 }
+
+# 小文字で打てば大文字の候補にも合うようにする（大文字で打ったときは大文字だけに合う）。
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+# 候補を ls と同じ色にする。LS_COLORS が無いときは zsh の既定の色を使う。
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+# 候補を種類（ファイル・オプション・コマンドなど）ごとに分け、[種類] の見出しを付ける。
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format '[%d]'
 
 # ---------------------------------------------------------------------------
 # fzf
