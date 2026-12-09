@@ -27,6 +27,7 @@
 # zsh の入力の補助。.zshrc で source する。
 "brew:zsh-autosuggestions" = { os = "macos" }      # 履歴から続きを薄く出し、→ で確定する
 "brew:zsh-syntax-highlighting" = { os = "macos" }  # 入力中のコマンドに色を付ける（無いコマンドは赤）
+"brew:fzf-tab" = { os = "macos" }                  # Tab の補完の候補を fzf で選ぶ
 
 # ---------------------------------------------------------------------------
 # 開発
