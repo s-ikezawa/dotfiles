@@ -48,6 +48,13 @@ printf '%s\n' "$current" | /usr/bin/jq '
       "claude-approvals": "off"
     })
 
+  # Claude Code に最初から入っているプラグインのうち、使わないものを止める（スキルや MCP サーバーごと止まる）。
+  #   cc-plugin-easel  グラフを描く MCP のツール（easel）。グラフは描かせない
+  # /plugin で切り替えたものは残し、ここで書いたキーだけを上書きする。
+  | .enabledPlugins = ((.enabledPlugins // {}) + {
+      "cc-plugin-easel@builtin": false
+    })
+
   # 秘密の情報が入るファイルを Claude に読ませない（permissions.deny）。どのモードでも効き、allow では打ち消せない。
   # Read を禁止すると、そのファイルへの Edit・Write と、cat・head・tail・sed などのコマンドでの読み込みも止まる。
   # ただし grep -r や、Python などのスクリプトがファイルを開くのは止まらないので、万全ではない。
