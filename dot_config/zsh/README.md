@@ -5,9 +5,10 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、ImageMagick の設定、Docker、Android の SDK、言語のパッケージマネージャーと REPL の履歴などの置き場所、1Password の SSH エージェント、Homebrew、PATH） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、fzf と eza の色、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、ImageMagick の設定、Docker、Android の SDK、言語のパッケージマネージャーと REPL の履歴などの置き場所、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
 | `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、キー操作と行の編集、`mise activate`、補完、fzf、プロンプト、eza・zoxide、入力の補助） |
+| `~/.config/zsh/catppuccin_mocha-zsh-syntax-highlighting.zsh` | 入力中のコマンドの色（Catppuccin Mocha。`.zshrc` が zsh-syntax-highlighting の前に読む） |
 
 zsh が作るファイルも XDG Base Directory に合わせて置く。
 
@@ -50,7 +51,8 @@ fzf は `.zshrc` で zsh 用のキーを読み込み、ファイル・フォル�
 | `z <名前の一部>`・`zi` | よく行くフォルダへ移る（zoxide。`zi` は fzf で選ぶ） |
 | `ls`・`ll`・`la`・`tree` | eza で一覧を出す（`ll`・`la` は git の状態とアイコン付き） |
 
-入力中のコマンドには zsh-syntax-highlighting で色を付ける（無いコマンドは赤）。補完は大文字と小文字を区別しない。
+入力中のコマンドには zsh-syntax-highlighting で色を付ける（無いコマンドは赤）。
+色は Neovim・Rex と揃えて Catppuccin Mocha にしている（fzf・eza・入力の色・プロンプト。delta と bat は `~/.config/git/config` と `~/.config/bat/config`）。補完は大文字と小文字を区別しない。
 eza・zoxide・fzf-tab・autosuggestions・syntax-highlighting は、Claude Code の中（`CLAUDECODE` があるとき）では読み込まない。
 Claude Code は `.zshrc` を読んで alias や関数を取り込むので、そのままだと Claude Code の `ls` が GNU 版でなく eza になり、
 Claude Code が移動したフォルダまで zoxide に記録される。

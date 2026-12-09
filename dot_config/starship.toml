@@ -20,6 +20,11 @@ $status\
 $line_break\
 $character"""
 
+# 色は Neovim・Rex と揃えて Catppuccin Mocha にする。palette の値は https://github.com/catppuccin/starship の
+# themes/mocha.toml（MIT License）。style の色の名前は palette から引くので、red・green・yellow・blue など
+# palette にある名前は、何も書き換えなくても Catppuccin の色になる。palette に無い cyan・purple を使う部分だけ書き換える。
+palette = "catppuccin_mocha"
+
 # ユーザー名とホスト名は SSH でつないだときだけ出す（どちらも starship の既定）。
 [username]
 show_always = false
@@ -30,6 +35,12 @@ ssh_only = true
 # リポジトリの中ではリポジトリの一番上からのパスにする（既定）。
 [directory]
 truncate_to_repo = true
+# 既定の cyan の代わり（Catppuccin の starship の例と同じ色）
+style = "bold lavender"
+
+# ブランチ名は、既定の purple の代わりに Catppuccin の mauve にする。
+[git_branch]
+style = "bold mauve"
 
 # かかった時間は 2 秒より長かったときだけ出す（既定）。
 [cmd_duration]
@@ -38,3 +49,31 @@ min_time = 2_000
 # 失敗したコマンドの終了コードを出す（既定では無効。成功したときは出ない）。
 [status]
 disabled = false
+
+[palettes.catppuccin_mocha]
+rosewater = "#f5e0dc"
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e2e"
+mantle = "#181825"
+crust = "#11111b"
