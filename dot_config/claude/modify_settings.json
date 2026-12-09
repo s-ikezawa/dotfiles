@@ -32,6 +32,7 @@ printf '%s\n' "$current" | /usr/bin/jq '
   #   docx・pdf・pptx・xlsx               Office のファイルを作らない（PDF は Read で直接読める）
   #   morning・import-memory              朝のまとめ・ほかの AI のメモリの取り込みは使わない
   #   claude-approvals                    GitHub App の承認ポリシーを使っていない
+  #   artifact-*                          claude.ai にページを公開する Artifact ツール用。資料はファイルに書けば足りる
   # /skills で足したものは残し、ここで書いたキーだけを上書きする。
   | .skillOverrides = ((.skillOverrides // {}) + {
       "anthropic-skills:computer-use": "off",
@@ -45,7 +46,10 @@ printf '%s\n' "$current" | /usr/bin/jq '
       "anthropic-skills:xlsx": "off",
       "anthropic-skills:morning": "off",
       "anthropic-skills:import-memory": "off",
-      "claude-approvals": "off"
+      "claude-approvals": "off",
+      "artifact-design": "off",
+      "artifact-diagramming": "off",
+      "artifact-capabilities": "off"
     })
 
   # Claude Code に最初から入っているプラグインのうち、使わないものを止める（スキルや MCP サーバーごと止まる）。
@@ -54,6 +58,21 @@ printf '%s\n' "$current" | /usr/bin/jq '
   | .enabledPlugins = ((.enabledPlugins // {}) + {
       "cc-plugin-easel@builtin": false
     })
+
+  # 使わない MCP サーバーを止める。/mcp で止めると ~/.claude.json にリポジトリごとに書かれ、
+  # ほかのリポジトリでは動くので、ここで止める（deniedMcpServers は起動したフォルダによらず効く）。
+  #   claude.ai Claude Docs  claude.ai のコネクタ。使わない
+  #   claude-artifacts       claude.ai にページを作ってリンクで共有する。資料はファイルに書けば足りる
+  #   computer-use           画面を見てデスクトップのアプリを操作する。使わない
+  # ほかに足されたものは残し、ここで管理するものだけを一度取り除いてから後ろに付け直す。
+  | .deniedMcpServers = (
+      [
+        {serverName: "claude.ai Claude Docs"},
+        {serverName: "claude-artifacts"},
+        {serverName: "computer-use"}
+      ] as $managed
+      | ((.deniedMcpServers // []) - $managed) + $managed
+    )
 
   # 秘密の情報が入るファイルを Claude に読ませない（permissions.deny）。どのモードでも効き、allow では打ち消せない。
   # Read を禁止すると、そのファイルへの Edit・Write と、cat・head・tail・sed などのコマンドでの読み込みも止まる。
@@ -167,7 +186,12 @@ printf '%s\n' "$current" | /usr/bin/jq '
         "Read(~/.config/claude/backups/**)",
         "Read(~/.config/claude/history.jsonl)",
         "Read(~/.claude/.credentials.json)",
-        "Read(~/.claude.json)"
+        "Read(~/.claude.json)",
+        # claude.ai にページを公開する Artifact ツール（Claude Code に最初からある）。claude-artifacts の
+        # MCP サーバー（下の deniedMcpServers）を止めると、代わりにこちらが出てくるので一緒に止める
+        "Artifact",
+        "ArtifactComments",
+        "ArtifactData"
       ] as $managed
       | ((.permissions.deny // []) - $managed) + $managed
     )
