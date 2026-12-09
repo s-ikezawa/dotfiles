@@ -115,3 +115,22 @@ if (( $+commands[starship] )); then
   preexec_functions+=(_osc133_preexec)
   precmd_functions=(_osc133_precmd $precmd_functions)
 fi
+
+# ---------------------------------------------------------------------------
+# eza・zoxide
+# ---------------------------------------------------------------------------
+# 人が使うシェルでだけ有効にする。Claude Code はこのファイルを読んで alias や関数を取り込むので、
+# そのままだと Claude Code の ls が GNU 版でなく eza になり、移動したフォルダも zoxide に記録される。
+if [[ -z $CLAUDECODE ]]; then
+  # ls を eza に置き換える。-l の一覧には git の状態とアイコンも出す。
+  if (( $+commands[eza] )); then
+    alias ls='eza'
+    alias ll='eza -l --git --icons'
+    alias la='eza -la --git --icons'
+    alias tree='eza --tree'
+  fi
+
+  # z <名前の一部> でよく行くフォルダへ移る（zi なら fzf で選ぶ）。
+  # cd を見張る仕組みをほかの設定に上書きされないよう、最後に読み込む。
+  (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+fi
