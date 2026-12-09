@@ -56,3 +56,11 @@ fi
 # mise bootstrap はこの順に適用し、post-defaults などのフックも呼ぶ。
 log "mise bootstrap --only packages,macos-defaults"
 mise bootstrap --only packages,macos-defaults --yes
+
+{{ if eq .chezmoi.os "darwin" -}}
+# Homebrew の share はグループ（admin）も書き込めるので、その下の zsh-completions を fpath に入れると
+# compinit が安全でないフォルダとみなして補完を読み込まない。Homebrew の案内どおり、書き込めるのを持ち主だけにする。
+if load_brew; then
+  chmod go-w "$(brew --prefix)/share"
+fi
+{{ end -}}

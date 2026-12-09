@@ -93,6 +93,8 @@ Terminal.app のセッションの復元（`~/.config/zsh/.zsh_sessions`）は�
 `.zshenv` の `SHELL_SESSIONS_DISABLE=1` で無効にしている。`/etc/zshrc` から読まれるため `.zshrc` では間に合わない。
 
 macOS の `/bin/zsh` は Homebrew の補完（`/opt/homebrew/share/zsh/site-functions`）を読まないので、`.zshrc` で `fpath` に足している。
+zsh に無いコマンド（go・node・shellcheck、macOS の diskutil など）の補完は zsh-completions で足し、その後ろに置く。
+Homebrew の `share` はグループも書き込めて compinit が読み込みを拒むので、bootstrap で `chmod go-w` している。
 
 mise は Homebrew と違ってツールの補完を入れないので、`mise run completions` でツールが出す補完（と zoxide・ghq に
 同梱のもの）を `~/.local/share/zsh/site-functions` に書き出し、`fpath` の先頭に足している。`mise run up` の最後と、
