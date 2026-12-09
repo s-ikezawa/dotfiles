@@ -79,7 +79,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
 | `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、Android の SDK、言語のパッケージマネージャーと REPL の履歴などの置き場所、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
-| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、フロー制御の無効化、`mise activate`、補完、fzf、プロンプト） |
+| `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、キー操作と行の編集、`mise activate`、補完、fzf、プロンプト、eza・zoxide、入力の補助） |
 
 zsh が作るファイルも XDG Base Directory に合わせて置く。
 
@@ -107,7 +107,25 @@ fzf は `.zshrc` で zsh 用のキーを読み込み、ファイル・フォル�
 | `ctrl+t` | ファイルを選んで入力行に入れる（fd） |
 | `ctrl+r` | 履歴を検索する |
 | `alt+c` | フォルダを選んで移動する（fd）。ターミナルで Option キーを Meta として送る設定が要る |
-| `rgf [検索語]` | ファイルの中身を rg で検索し、選んだ行を `$EDITOR`（未設定なら vim）で開く。入力を変えるたびに rg で検索し直す |
+| `rgf [検索語]` | ファイルの中身を rg で検索し、選んだ行を nvim で（読むだけの状態で）開く。入力を変えるたびに rg で検索し直す |
+
+キー操作は emacs 風に固定している（`bindkey -e`）。zsh は `EDITOR` に「vi」が含まれると vi モードを選ぶので、
+`EDITOR` が nvim-edit だと何もしなければ vi モードになり、ctrl+a・ctrl+e や Rex で使う ctrl+q（push-line）が効かない。
+
+| キー・コマンド | 動作 |
+| --- | --- |
+| `Tab` | 候補が 2 つ以上なら fzf で選ぶ（fzf-tab）。`<` `>` で種類を切り替え、`cd`・`z` ではフォルダの中身を横に出す |
+| `→`・`ctrl+e` | 薄く出ている履歴からの続き（zsh-autosuggestions）を確定する |
+| `ctrl+w` | 1 単語消す。`/` は単語に含めないので、パスを 1 段ずつ消せる |
+| `ctrl+x ctrl+e` | 入力中のコマンドを nvim-edit で編集する |
+| `cd -<Tab>` | 前にいたフォルダを選んで戻る（`auto_pushd`） |
+| `z <名前の一部>`・`zi` | よく行くフォルダへ移る（zoxide。`zi` は fzf で選ぶ） |
+| `ls`・`ll`・`la`・`tree` | eza で一覧を出す（`ll`・`la` は git の状態とアイコン付き） |
+
+入力中のコマンドには zsh-syntax-highlighting で色を付ける（無いコマンドは赤）。補完は大文字と小文字を区別しない。
+eza・zoxide・fzf-tab・autosuggestions・syntax-highlighting は、Claude Code の中（`CLAUDECODE` があるとき）では読み込まない。
+Claude Code は `.zshrc` を読んで alias や関数を取り込むので、そのままだと Claude Code の `ls` が GNU 版でなく eza になり、
+Claude Code が移動したフォルダまで zoxide に記録される。
 
 プロンプトは starship（mise で入れる）で組み立て、表示するものは `~/.config/starship.toml` に書く。
 
