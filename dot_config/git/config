@@ -31,3 +31,38 @@
 	colorMoved = default
 	# 波括弧や空行がずれた差分になりにくいアルゴリズム。
 	algorithm = histogram
+
+# ---- ブランチ・pull・push ----
+[init]
+	defaultBranch = main
+# 早送りできないときは止める。rebase か merge かはその場で決める（PR は merge commit でマージする運用）。
+[pull]
+	ff = only
+# 新しいブランチの初回の push で -u を付けなくても、同じ名前のリモートのブランチを追う。
+[push]
+	autoSetupRemote = true
+# リモートで消えたブランチの追跡用の参照を、fetch のたびに消す。
+[fetch]
+	prune = true
+# git branch は最近コミットしたブランチを先に出す。
+[branch]
+	sort = -committerdate
+# git tag は v1.10 を v1.9 の後に並べる。
+[tag]
+	sort = version:refname
+
+# ---- コミット・rebase・マージ ----
+# コミットメッセージを書くエディタに差分も出す。
+[commit]
+	verbose = true
+# 作業中の変更があっても rebase できるように、前後で自動で stash する。
+# fixup! / squash! のコミットを、git rebase -i で自動で並べ替える。
+[rebase]
+	autoStash = true
+	autoSquash = true
+# コンフリクトの印に、共通の祖先の内容も出す（zdiff3 は両側で同じ行を印の外に出す）。
+[merge]
+	conflictStyle = zdiff3
+# 一度解いたコンフリクトの解き方を覚えて、同じコンフリクトに当てる。
+[rerere]
+	enabled = true
