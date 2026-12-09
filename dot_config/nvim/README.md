@@ -26,6 +26,7 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `lua/plugins/noice.lua` | [noice.nvim](https://github.com/folke/noice.nvim) で、コマンドライン（`:` や `/`）を画面の上のほうに浮かぶ窓で、メッセージを右下に出す。そのため画面の下のコマンドラインの行は消している（`options.lua` の `cmdheight = 0`）。過去のメッセージは `:Noice` |
 | `lua/plugins/markdown.lua` | [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim) で、Markdown の見出し・コードブロック・表・チェックボックス・引用などを、記号を隠して整えた形で出す。整えて出すのはノーマルモードのあいだだけで、挿入モードとカーソルのある行では元の Markdown のまま見える。中の画像は snacks.nvim の image が出す。数式は parser と変換のコマンドが要るが、ほとんど使わないので出さない。コードブロックの言語の横に mini.icons のアイコンを出す |
 | `lua/plugins/minidiff.lua` | [mini.diff](https://github.com/nvim-mini/mini.diff) で、開いているファイルの git の差分を見る。変わった行の印が行番号の右に出る（snacks.nvim の statuscolumn）。`]h`・`[h` で変わったところへ飛ぶ。レビューでは、snacks.nvim の一覧（`<leader>gs`・`<leader>gd`）でファイルを開き、`<leader>gS`・`<leader>gD` で差分を見る。差分は窓を分けず、開いているファイルの中で、消えた行を変わった行の上に差し込んで出す（狭いウィンドウでも読める）。gitsigns.nvim は、この出し方で全角の文字が `<e3><80>` のように崩れる（まだリリースされていない main の不具合）ので使わない |
+| `lua/plugins/whichkey.lua` | [which-key.nvim](https://github.com/folke/which-key.nvim) で、キーを押して少し待つと、続けて押せるキーと説明（キーの割り当ての `desc`）を窓に出す。`<leader>` の下のまとまり（`a` Claude Code・`f` ファイル・`g` git・`s` 探す・`u` 切り替え）に名前を付けている |
 | `lua/util/git.lua` | いくつかのプラグインの設定から使う git の処理。レビューで比べる既定のブランチを決める（snacks.nvim の `<leader>gd` と mini.diff の `<leader>gD` で同じものを使う） |
 
 | キー | 動作 |
