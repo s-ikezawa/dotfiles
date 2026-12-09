@@ -105,6 +105,14 @@ export PSQL_HISTORY="$XDG_STATE_HOME/psql_history"
 export MYSQL_HISTFILE="$XDG_STATE_HOME/mysql_history"
 
 # ---------------------------------------------------------------------------
+# ImageMagick（Homebrew で入れる。Neovim の snacks.nvim が画像を PNG にするのに使う）
+# ---------------------------------------------------------------------------
+# ~/.config/ImageMagick の設定（SVG を rsvg-convert で描かせる delegates.xml）を、本体の設定より先に読ませる。
+# ImageMagick は ~/.config/ImageMagick も見るが、本体の設定の後に読み、同じ名前の設定は先に読んだものを使うので、
+# そのままでは本体の設定（Inkscape に渡す。入れていないので失敗する）が勝つ。このフォルダは本体の設定より先に読まれる
+export MAGICK_CONFIGURE_PATH="$XDG_CONFIG_HOME/ImageMagick"
+
+# ---------------------------------------------------------------------------
 # SSH エージェント（1Password）
 # ---------------------------------------------------------------------------
 # ssh と Dev Containers（devcontainer CLI・VS Code。コンテナに SSH_AUTH_SOCK のエージェントを渡す）が

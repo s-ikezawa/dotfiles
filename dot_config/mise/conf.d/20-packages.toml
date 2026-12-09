@@ -53,6 +53,12 @@
 # mise の registry の poppler（conda:poppler）は一部の日本語の PDF を文字にできなかったので、Homebrew のものにする
 "brew:poppler" = { os = "macos" }
 
+# Neovim（snacks.nvim の image）で Markdown の中の画像を出すのに使う。端末に送れるのは PNG だけなので、
+# ほかの形式は ImageMagick で PNG にする。SVG は ImageMagick の簡易な描き方だとフォントが見つからず文字で失敗するので、
+# librsvg の rsvg-convert で描かせる（~/.config/ImageMagick/delegates.xml）
+"brew:imagemagick" = { os = "macos" }
+"brew:librsvg" = { os = "macos" }
+
 # ---------------------------------------------------------------------------
 # GUI
 # ---------------------------------------------------------------------------

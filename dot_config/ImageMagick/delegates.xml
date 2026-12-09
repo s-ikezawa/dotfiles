@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ImageMagick が SVG を読むときに使うプログラム。Homebrew の ImageMagick は librsvg を組み込んでおらず、
+  SVG を自分の簡易な描き方で描くが、フォントを 1 つも見つけられないので、文字（<text>）がある SVG は失敗する。
+  Inkscape に渡すための svg:decode を librsvg の rsvg-convert に差し替えて、ブラウザに近い描き方にする。
+  コマンドは printf の形で組み立てられ、引数は 1 入力・2 出力・3 解像度・4 背景色・5 不透明度の順に渡される。
+  ImageMagick は本体の delegates.xml を先に読み、同じ名前の設定は先に読んだものを使うので、
+  ~/.config/zsh/.zshenv の MAGICK_CONFIGURE_PATH でこのフォルダを先に読ませている。
+-->
+<delegatemap>
+  <delegate decode="svg:decode" stealth="True" command="&apos;rsvg-convert&apos; --dpi-x %3$s --dpi-y %3$s -o &apos;%2$s&apos; &apos;%1$s&apos;"/>
+</delegatemap>

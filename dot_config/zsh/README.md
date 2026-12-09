@@ -5,7 +5,7 @@ zsh の設定ファイルは `~/.config/zsh` にまとめる（`ZDOTDIR=~/.confi
 | ファイル | 内容 |
 | --- | --- |
 | `~/.zshenv` | `ZDOTDIR` を設定し、`~/.config/zsh/.zshenv` を読み込むだけ |
-| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、Docker、Android の SDK、言語のパッケージマネージャーと REPL の履歴などの置き場所、1Password の SSH エージェント、Homebrew、PATH） |
+| `~/.config/zsh/.zshenv` | 環境変数（XDG Base Directory、Terminal.app のセッションの無効化、`CLAUDE_CONFIG_DIR`、DB クライアントの履歴、ImageMagick の設定、Docker、Android の SDK、言語のパッケージマネージャーと REPL の履歴などの置き場所、1Password の SSH エージェント、Homebrew、PATH） |
 | `~/.config/zsh/.zprofile` | ログインシェルで PATH の並び順を戻す（下記） |
 | `~/.config/zsh/.zshrc` | 対話シェルの設定（履歴、キー操作と行の編集、`mise activate`、補完、fzf、プロンプト、eza・zoxide、入力の補助） |
 
