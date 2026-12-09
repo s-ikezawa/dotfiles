@@ -11,5 +11,6 @@ require("tree-sitter-manager").setup({
   -- （: は vim、/ と ? の検索は regex、:! は bash、:lua は lua、ドキュメントは markdown と markdown_inline）。
   -- ファイルを開くわけではないので auto_install では入らない。vim・lua・markdown・markdown_inline は Neovim に同梱されているが、
   -- 同梱のものは Neovim を上げないと新しくならないので、ここで入れて :TSManager で更新できるようにする（入れたものが同梱のものより優先される）
-  ensure_installed = { "vim", "regex", "lua", "bash", "markdown", "markdown_inline" },
+  -- html と yaml は render-markdown.nvim（markdown.lua）が、Markdown の中の HTML のコメントと、先頭の YAML（frontmatter）を出すのに使う。
+  ensure_installed = { "vim", "regex", "lua", "bash", "markdown", "markdown_inline", "html", "yaml" },
 })
