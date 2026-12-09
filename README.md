@@ -51,7 +51,7 @@ mise の設定は `~/.config/mise/conf.d/` に用途ごとに分けて置く。m
 | `10-tools.toml` | mise で入れる CLI（`[tools]`） |
 | `20-packages.toml` | Homebrew・App Store で入れるもの（`[bootstrap.packages]`。macOS のみ） |
 | `30-macos.toml` | macOS の設定（`[bootstrap.settings.macos]`） |
-| `40-tasks.toml` | タスク（`mise run up` でまとめて更新） |
+| `40-tasks.toml` | タスク（`mise run up` でまとめて更新、`mise run completions` で zsh の補完を書き出す） |
 
 `~/.config/mise/miserc.toml` では、このリポジトリの `dot_config/mise/`（配置前のソース）を mise に読ませないようにしている。
 mise は今いるフォルダから親へ `mise/conf.d/*.toml` を探すので、リポジトリの `dot_config/` の下に cd すると
@@ -93,6 +93,10 @@ Terminal.app のセッションの復元（`~/.config/zsh/.zsh_sessions`）は�
 `.zshenv` の `SHELL_SESSIONS_DISABLE=1` で無効にしている。`/etc/zshrc` から読まれるため `.zshrc` では間に合わない。
 
 macOS の `/bin/zsh` は Homebrew の補完（`/opt/homebrew/share/zsh/site-functions`）を読まないので、`.zshrc` で `fpath` に足している。
+
+mise は Homebrew と違ってツールの補完を入れないので、`mise run completions` でツールが出す補完（と zoxide・ghq に
+同梱のもの）を `~/.local/share/zsh/site-functions` に書き出し、`fpath` の先頭に足している。`mise run up` の最後と、
+chezmoi apply で mise の設定が変わったとき（`run_onchange_after_01-mise-bootstrap`）に作り直す。
 
 fzf は `.zshrc` で zsh 用のキーを読み込み、ファイル・フォルダの一覧は fd で出す。
 

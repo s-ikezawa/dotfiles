@@ -8,6 +8,7 @@
 # mas は root でないとき自分で sudo を呼び直すが、mise が出力を取り込むのでパスワードを
 # 聞かれても何の入力か分からない。そこで先に認証し、brew の更新中に既定タイムアウト（5 分）で
 # 切れないよう延長し続ける（入出力を切り離す理由などは .chezmoitemplates/lib.sh の ensure_sudo を参照）。
+# 最後に、版が変わったツールの zsh の補完を作り直す（completions）。
 [tasks.up]
 description = "mise 本体とツール、Homebrew・App Store のパッケージをまとめて更新する"
 dir = "{{ env.HOME }}"
@@ -26,4 +27,52 @@ trap 'pkill -P "${sudo_keepalive_pid}" 2>/dev/null; kill "${sudo_keepalive_pid}"
 mise self-update --yes
 mise upgrade
 mise bootstrap packages upgrade --yes
+mise run completions
+"""
+
+# mise で入れたツールの zsh の補完を $XDG_DATA_HOME/zsh/site-functions に書き出す（.zshrc で fpath に足している）。
+# Homebrew は formula と一緒に補完を入れるが、mise は入れないので、ツールが自分で出す補完や同梱のファイルを置く。
+# 補完はツールの版ごとに変わるので、up のあとと、chezmoi apply で mise install したあとに作り直す。
+# 一度空のフォルダに書いてから入れ替え、消したツールの補完が残らないようにする。
+# eza・fzf・aws・shfmt は zsh の補完を出さないので無い（fzf の **<Tab> は fzf --zsh が入れる）。
+[tasks.completions]
+description = "mise で入れたツールの zsh の補完を書き出す"
+dir = "{{ env.HOME }}"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+dest="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+mkdir -p "${dest%/*}"
+tmp=$(mktemp -d "$dest.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+# gen <補完の名前> <コマンド...>: コマンドが出す補完を _<名前> に書く。ツールが無ければ飛ばす。
+gen() {
+  local name=$1; shift
+  command -v "$1" >/dev/null 2>&1 || return 0
+  "$@" >"$tmp/_$name"
+}
+gen mise mise completion zsh
+gen rg rg --generate complete-zsh
+gen fd fd --gen-completions zsh
+gen bat bat --completion zsh
+gen uv uv generate-shell-completion zsh
+gen uvx uvx --generate-shell-completion zsh
+gen starship starship completions zsh
+gen yq yq completion zsh
+gen ast-grep ast-grep completions zsh
+gen delta delta --generate-completion zsh
+gen tombi tombi completion zsh
+
+# 補完を出すコマンドは無いが、配布物に入っているもの
+for f in "$(mise where zoxide 2>/dev/null)"/completions/_zoxide "$(mise where ghq 2>/dev/null)"/*/misc/zsh/_ghq; do
+  [[ -f $f ]] && cp "$f" "$tmp/"
+done
+
+chmod 755 "$tmp"
+rm -rf "$dest"
+mv "$tmp" "$dest"
+trap - EXIT
+echo "zsh の補完を書き出しました: ${dest}（$(ls "$dest" | wc -l) 個）"
 """

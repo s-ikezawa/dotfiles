@@ -59,6 +59,8 @@ setopt auto_pushd pushd_ignore_dups
 # ---------------------------------------------------------------------------
 # macOS の /bin/zsh は Homebrew の formula が入れる補完（brew・gh・docker など）の場所を知らないので足す。
 [[ -n $HOMEBREW_PREFIX ]] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions"(N-/) $fpath)
+# mise で入れたツールの補完（mise run completions で書き出す）。zsh にもある名前（delta など）は、こちらを先に読ませる。
+fpath=("$XDG_DATA_HOME/zsh/site-functions"(N-/) $fpath)
 
 # 補完の索引（既定は $ZDOTDIR/.zcompdump）と、補完候補のキャッシュ（既定は $ZDOTDIR/.zcompcache）を
 # XDG_CACHE_HOME に置く。索引は zsh のバージョンごとに分け、更新後に古い索引を読まないようにする。

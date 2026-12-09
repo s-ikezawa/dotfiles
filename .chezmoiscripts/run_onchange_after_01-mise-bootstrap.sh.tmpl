@@ -14,6 +14,10 @@ command -v mise >/dev/null 2>&1 || { echo "mise が見つかりません（run_o
 log "mise install"
 mise install
 
+# mise で入れたツールの zsh の補完を書き出す（40-tasks.toml の completions）。補完が無くても困らないので、失敗しても止めない。
+log "mise run completions"
+mise run completions || echo "zsh の補完を書き出せませんでした（mise run completions でやり直せます）" >&2
+
 {{ if eq .chezmoi.os "darwin" -}}
 # pkg のインストーラーを使う cask（karabiner-elements など）や mas は途中で sudo を呼ぶが、mise が出力を
 # 取り込むので、パスワードを聞かれても何の入力か分からない。先に認証し、終わるまで延長しておく。
