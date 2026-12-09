@@ -14,3 +14,20 @@
 # ghq で clone する場所。~/Projects/<ホスト>/<オーナー>/<リポジトリ> に揃える（既定は ~/ghq）。
 [ghq]
 	root = ~/Projects
+
+# ---- 差分の表示（delta） ----
+# git の出力を delta に通して、単語単位の色分けと行番号を付ける。
+# git add -p でも同じ見た目にする（diffFilter は色だけ付ける。行の数を変えると git add -p が壊れる）。
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+# n / N で次・前のファイルに飛べるようにする。
+[delta]
+	navigate = true
+	line-numbers = true
+# 移動しただけの行を、消した行・足した行と別の色で出す。
+[diff]
+	colorMoved = default
+	# 波括弧や空行がずれた差分になりにくいアルゴリズム。
+	algorithm = histogram
