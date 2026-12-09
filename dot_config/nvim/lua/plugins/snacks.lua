@@ -108,6 +108,13 @@ function tagstack.confirm(picker, item)
   end
 end
 
+-- Rex は Kitty graphics protocol で画像を出せるが、snacks.nvim は端末の名前（XTVERSION の答え）で対応を決めていて、
+-- Rex（"rex"）を知らないので画像を出さない。Rex の端末は Ghostty と同じ libghostty なので、Ghostty として扱わせる。
+-- 自分で SNACKS_GHOSTTY を決めているときはそちらに従う
+if vim.env.TERM_PROGRAM == "rex" and vim.env.SNACKS_GHOSTTY == nil then
+  vim.env.SNACKS_GHOSTTY = "true"
+end
+
 require("snacks").setup({
   -- noice.nvim は通知をこの窓に出す（noice.nvim が自分で見つけて使う。無いと右下の小さい表示になる）
   notifier = { enabled = true },
@@ -140,6 +147,9 @@ require("snacks").setup({
   explorer = { enabled = true },
   -- 行番号の左に LSP などの印を、右に git の印（mini.diff）を出す。既定の並びのままでそうなる
   statuscolumn = { enabled = true },
+  -- Markdown などの中の画像（![](...)）を、その場所に出す。端末に送れるのは PNG だけなので、ほかの形式は
+  -- ImageMagick（Homebrew で入れる）で PNG にする。SVG は ImageMagick から rsvg-convert で描く（~/.config/ImageMagick）
+  image = { enabled = true },
 })
 
 -- picker のキー。f はファイル、g は git、s はそのほかを探す（snacks.nvim の README の例に合わせた）
