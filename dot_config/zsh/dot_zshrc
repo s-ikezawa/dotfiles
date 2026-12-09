@@ -164,7 +164,7 @@ if [[ -z $CLAUDECODE ]]; then
   # autosuggestions・syntax-highlighting より前に読み込む。補完の [%d] の見出しは、< > で種類を切り替える区切りになる。
   if [[ -r $HOMEBREW_PREFIX/share/fzf-tab/fzf-tab.zsh ]]; then
     source "$HOMEBREW_PREFIX/share/fzf-tab/fzf-tab.zsh"
-    # zsh 標準の候補メニューは使わない（fzf-tab が受け取る前に、メニューで 1 つ選ばれてしまうことがある）
+    # zsh 標準の候補メニューを出さない。出すと、候補に共通する先頭の部分を fzf-tab が受け取れない
     zstyle ':completion:*' menu no
     # git checkout のブランチなどは、新しいものが先に出る zsh の順のまま出す（fzf-tab は既定で名前順に並べる）
     zstyle ':completion:*:git-checkout:*' sort false
