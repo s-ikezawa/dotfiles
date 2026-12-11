@@ -18,7 +18,6 @@ Claude Code が書いたファイルを読むのに使うので、`nvim` で開�
 | `lua/config/options.lua` | オプション。Neovim の既定から変えるものだけを書く（相対行番号、2 スペースの字下げ、macOS のクリップボード、undo の履歴を残す、使わない provider を切る、など） |
 | `lua/config/keymaps.lua` | キーの割り当て |
 | `lua/config/readonly.lua` | 開いたファイルを読むだけにする。`<leader>um` で切り替える。`nvim-edit` で開いたときは何もしない |
-| `lua/config/autoreload.lua` | 開いているファイルを Claude Code などが書き換えたら、すぐ読み直す。ファイルのあるフォルダを OS の仕組みで見張る（別のファイルに書いてから置き換える書き方でも気づけるよう、ファイルではなくフォルダを見張る）。Neovim 0.13 からは Neovim 自身がこれをするので要らなくなる |
 | `lua/plugins/icons.lua` | [mini.icons](https://github.com/nvim-mini/mini.icons) で、ファイルの種類などのアイコンを Nerd Fonts の文字で出す。snacks.nvim（picker・explorer のファイルの横）と render-markdown.nvim（コードブロックの言語の横）が自分で見つけて使う。使われる前に用意するため snacks.nvim より先に読み込む |
 | `lua/plugins/colorscheme.lua` | 色のテーマ。[Catppuccin](https://github.com/catppuccin/nvim) の Mocha（一番暗い種類）。入れたプラグイン用の色は Catppuccin が自動で当てるが、作った色のキャッシュは setup が変わらないと作り直されないので、プラグインを足したら `integrations` にも書く |
 | `lua/plugins/treesitter.lua` | [tree-sitter-manager.nvim](https://github.com/romus204/tree-sitter-manager.nvim) で Tree-sitter の構文解析器（parser）を入れ、構文に沿って色を付ける。parser が無い種類のファイルを開くと自動で入れる（`auto_install`）。noice.nvim が色付けに使う parser（`vim`・`regex`・`lua`・`bash`・`markdown`・`markdown_inline`）と、render-markdown.nvim が使う parser（`html`・`yaml`）は、起動したときに入れる（`ensure_installed`）。Neovim に同梱のものも、Neovim を上げなくても更新できるようにここで入れる。parser は mise の tree-sitter の CLI と Xcode の C コンパイラで作る。一覧は `:TSManager` |
