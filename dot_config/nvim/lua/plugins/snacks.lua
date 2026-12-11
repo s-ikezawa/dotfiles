@@ -115,6 +115,15 @@ if vim.env.TERM_PROGRAM == "rex" and vim.env.SNACKS_GHOSTTY == nil then
   vim.env.SNACKS_GHOSTTY = "true"
 end
 
+-- Markdown の ```mermaid のブロックは、mermaid-cli の mmdc（mise で入れる）で図にする。mmdc は裏で Chrome を動かして描くが、
+-- mise は入れるときのスクリプトを動かさないので、mmdc 用の Chrome（~/.cache/puppeteer）が落ちてこない。そこで、入れてある
+-- Google Chrome（Homebrew の cask）を使わせる。全体（.zshenv）で決めると、puppeteer を使うほかのプロジェクトも自分の Chrome
+-- ではなくこれで動いてしまうので、Neovim の中だけで決める。自分で PUPPETEER_EXECUTABLE_PATH を決めているときはそちらに従う
+local chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+if vim.env.PUPPETEER_EXECUTABLE_PATH == nil and vim.uv.fs_stat(chrome) then
+  vim.env.PUPPETEER_EXECUTABLE_PATH = chrome
+end
+
 require("snacks").setup({
   -- noice.nvim は通知をこの窓に出す（noice.nvim が自分で見つけて使う。無いと右下の小さい表示になる）
   notifier = { enabled = true },
@@ -148,7 +157,8 @@ require("snacks").setup({
   -- 行番号の左に LSP などの印を、右に git の印（mini.diff）を出す。既定の並びのままでそうなる
   statuscolumn = { enabled = true },
   -- Markdown などの中の画像（![](...)）を、その場所に出す。端末に送れるのは PNG だけなので、ほかの形式は
-  -- ImageMagick（Homebrew で入れる）で PNG にする。SVG は ImageMagick から rsvg-convert で描く（~/.config/ImageMagick）
+  -- ImageMagick（Homebrew で入れる）で PNG にする。SVG は ImageMagick から rsvg-convert で描く（~/.config/ImageMagick）。
+  -- ```mermaid のブロックも図にして出す（上の mmdc）
   image = { enabled = true },
 })
 
