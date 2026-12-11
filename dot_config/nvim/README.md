@@ -5,7 +5,7 @@ Neovim は mise で入れ、設定は `~/.config/nvim` に置く。`lua/config/`
 プラグインは Neovim 0.12 の `vim.pack` で入れる。初めて入れるときは確認が出る。入れたプラグインの版は `nvim-pack-lock.json` に記録され、
 別の Mac でも同じ版が入る。このファイルはリポジトリの一番上に置き、`~/.config/nvim/nvim-pack-lock.json` をそこへのシンボリックリンクにしている
 （Neovim がプラグインを入れたり更新したりすると、リポジトリのファイルが直接書き換わるので、git で差分を見てコミットする）。
-更新は Neovim で `:lua vim.pack.update()` を実行し、変更を確かめて `:write` で確定する。
+更新は Neovim で `:packupdate` を実行し、変更を確かめて `:write` で確定する（`:packupdate 名前` で 1 つだけ更新できる）。
 
 Claude Code が書いたファイルを読むのに使うので、`nvim` で開いたファイルは読むだけ（書き換えようとするとエラー）にしている。
 編集したいときは `<leader>um` で、そのファイルだけ編集できるように切り替える（もう一度押すと読むだけに戻る）。
