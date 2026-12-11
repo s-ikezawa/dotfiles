@@ -109,3 +109,12 @@ uv = "latest"
 # Node.js。npx で Node 製の CLI や MCP サーバーを動かすので、プロジェクトの外でも動くよう全体に入れる。
 # アプリで使う版は、アプリの mise.toml で決める。npm のキャッシュ・設定と REPL の履歴の置き場所は .zshenv で XDG に寄せている
 node = "latest"
+
+# Mermaid の図を画像にする（mermaid-cli の mmdc）。Neovim（snacks.nvim の image）が、Markdown の ```mermaid のブロックを
+# 図にして出すのに使う。上の Node.js で動く。図は裏で Chrome が描く。mise は入れるときのスクリプトを動かさず mmdc 用の Chrome は落ちてこないので、
+# Neovim からは入れてある Google Chrome を使わせる（~/.config/nvim/lua/plugins/snacks.lua）。
+# 依存している chromium-bidi（puppeteer が使う）は、ソースが Chromium の本体に移ってから、Chrome のリリースの流れの中で
+# Google の社内の仕組みから npm に出すようになり、前の版にあった provenance（どこでビルドしたかの証明）が付かなくなった
+# （https://github.com/GoogleChromeLabs/chromium-bidi の README）。mise はこれを「信頼の格下げ」として止める。
+# 版は Chrome の版に合わせてほぼ毎日出て、版ごとに除外を書き換えるのは続かないので、chromium-bidi はどの版でも除外する
+"npm:@mermaid-js/mermaid-cli" = { version = "latest", trust_policy_excludes = ["chromium-bidi"] }
