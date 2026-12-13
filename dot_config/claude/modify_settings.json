@@ -27,7 +27,7 @@ printf '%s\n' "$current" | /usr/bin/jq '
 
   # どのプロジェクトでも auto モードで始める（安全性の判定が、確認なしで通してよい操作を決める）。
   # "auto" はユーザーの設定にしか書けない（リポジトリの .claude/settings.json に書いても無視される）のでここで指定する。
-  # 下の permissions.ask・permissions.deny は auto モードでも効く。
+  # 下の permissions.deny は auto モードでも効く。
   | .permissions.defaultMode = "auto"
 
   # 使わないスキルを止める（"off" にすると一覧に出ず、Claude からも見えない）。/skills で止めると
@@ -201,30 +201,6 @@ printf '%s\n' "$current" | /usr/bin/jq '
         "ArtifactData"
       ] as $managed
       | ((.permissions.deny // []) - $managed) + $managed
-    )
-
-  # GitHub に出す操作（push と、PR を作る・変える操作）は、自動で許可するモードでも毎回確かめる（permissions.ask）。
-  # PR を見るだけの操作（view・list・diff・checks）は聞かない。deny と同じく、Claude Code が足したものは残す。
-  # 末尾の " *" はそれが唯一のワイルドカードなら引数なしにも当たる（"Bash(git push *)" は git push にも当たる）。
-  # git -C <dir> push は * が 2 つになるので、引数なしの形も書く。
-  # "Bash(git push)" は以前この一覧に入れていたが、"Bash(git push *)" と同じなので取り除く。
-  | .permissions.ask = (
-      [
-        "Bash(git push *)",
-        "Bash(git -C * push)",
-        "Bash(git -C * push *)",
-        "Bash(gh pr create *)",
-        "Bash(gh pr merge *)",
-        "Bash(gh pr close *)",
-        "Bash(gh pr reopen *)",
-        "Bash(gh pr edit *)",
-        "Bash(gh pr ready *)",
-        "Bash(gh pr comment *)",
-        "Bash(gh pr review *)",
-        "Bash(gh pr update-branch *)",
-        "Bash(gh pr revert *)"
-      ] as $managed
-      | ((.permissions.ask // []) - $managed - ["Bash(git push)"]) + $managed
     )
 
   # Claude がファイルを書いたら、そのたびに整形し、検査の指摘を返して直させる。
