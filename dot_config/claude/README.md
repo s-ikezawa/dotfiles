@@ -3,7 +3,7 @@
 | ファイル | 内容 |
 | --- | --- |
 | `~/.config/claude/CLAUDE.md` | すべてのプロジェクトで Claude Code に伝えること（GNU 版のコマンドを使う） |
-| `~/.config/claude/settings.json` | `modify_settings.json` で、表示方式（`tui`）、ステータスライン（`statusLine`）、プロンプトサジェストの無効化（`promptSuggestionEnabled`）、既定の権限モード（`permissions.defaultMode` を `auto`）、使わないスキル（`skillOverrides`）、読ませないファイル（`permissions.deny`）、毎回確かめる操作（`permissions.ask`）、シェルスクリプトと TOML を整形・検査するフック（`hooks.PostToolUse`）だけをマージする。ほかのキーは Claude Code が書き換えるので管理しない |
+| `~/.config/claude/settings.json` | `modify_settings.json` で、表示方式（`tui`）、ステータスライン（`statusLine`）、プロンプトサジェストの無効化（`promptSuggestionEnabled`）、既定の権限モード（`permissions.defaultMode` を `auto`）、使わないスキル（`skillOverrides`）、読ませないファイル（`permissions.deny`）、シェルスクリプトと TOML を整形・検査するフック（`hooks.PostToolUse`）だけをマージする。ほかのキーは Claude Code が書き換えるので管理しない |
 | `~/.config/claude/scripts/statusline.sh` | ステータスライン。コンテキスト・5 時間・7 日の使用率をバーで出し、5 時間・7 日はリセットまでの残り時間も出す |
 | `~/.config/claude/scripts/shell-hook.sh` | Claude が Write・Edit で書いたシェルスクリプト（拡張子が `.sh`・`.bash` か、shebang が sh・bash のもの）を shfmt で整形し、shellcheck の指摘を Claude に返して直させるフック。整形は `.editorconfig` があるプロジェクトでだけする（無いと shfmt はタブで字下げし、ほかのプロジェクトの書き方を崩すため）。zsh と chezmoi のテンプレート（`.tmpl`）は見ない |
 | `~/.config/claude/scripts/toml-hook.sh` | Claude が Write・Edit で書いた TOML（`.toml`）を tombi で整形・検査するフック。構文の間違いや、JSON Schema にない設定名・違う型の値はエラーとして Claude に返して直させ、古い書き方などの警告は伝えるだけにする。整形は tombi の設定ファイル（`.tombi.toml` など）があるプロジェクトでだけする（無いと行末のコメントの揃えを崩すため）。chezmoi のテンプレート（`.tmpl`）は見ない |
@@ -27,9 +27,6 @@
 - `/path` は絶対パスではなく「設定ファイルの場所から」の意味になる。ホームは `~/`、どこでもは `//**/` で書く
 - Claude Code が自分で足したルールは残す。`modify_settings.json` のルールは一度取り除いてから決めた順番で後ろに付け直す
   （`!` の例外は前のルールにしか効かないので、先に入っていた `!` が前に来ないようにする）
-
-GitHub に出す操作（`git push`・`git -C <dir> push`、`gh pr create`・`merge`・`edit`・`comment`・`update-branch` など）は `permissions.ask` で、自動で許可するモードでも毎回確かめる。
-PR を見るだけの操作（`view`・`list`・`diff`・`checks`）は聞かない。
 
 参考（Claude Code 公式ドキュメント）: [Permissions](https://code.claude.com/docs/en/permissions)、
 [Sandboxing](https://code.claude.com/docs/en/sandboxing)。禁止するファイルの一覧は
