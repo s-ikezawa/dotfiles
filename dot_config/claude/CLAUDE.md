@@ -20,8 +20,3 @@
   - diffutils: diff・cmp
 - ast-grep が入っている。コードを構文の形で探す・書き換えるとき（関数の呼び出しや引数の形、定義、コメントや文字列を除いた識別子など）は、grep や sed ではなく ast-grep を使う。名前や文字列をそのまま探すだけなら rg でよい。
 
-# Git
-
-- Git の履歴を AI のコンテキストとして残すため、PR は常に merge commit でマージする。
-  - コミットは変更ごとに分け、メッセージには何を変えたか（差分を見ればわかる）より、なぜ変えたかを書く。
-  - merge commit のメッセージは PR の title と description になるので、PR の title と description は履歴に残す要約として書く。
