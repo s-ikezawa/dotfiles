@@ -14,6 +14,11 @@ command -v mise >/dev/null 2>&1 || { echo "mise が見つかりません（run_o
 log "mise install"
 mise install
 
+# Go が上がっていれば gopls をその Go でビルドし直す（40-tasks.toml の gopls-rebuild）。
+# 失敗しても gopls が古い Go のままになるだけなので、止めない。
+log "mise run gopls-rebuild"
+mise run gopls-rebuild || echo "gopls をビルドし直せませんでした（mise run gopls-rebuild でやり直せます）" >&2
+
 # mise で入れたツールの zsh の補完を書き出す（40-tasks.toml の completions）。補完が無くても困らないので、失敗しても止めない。
 log "mise run completions"
 mise run completions || echo "zsh の補完を書き出せませんでした（mise run completions でやり直せます）" >&2

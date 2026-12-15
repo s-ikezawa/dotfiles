@@ -8,7 +8,7 @@
 # mas は root でないとき自分で sudo を呼び直すが、mise が出力を取り込むのでパスワードを
 # 聞かれても何の入力か分からない。そこで先に認証し、brew の更新中に既定タイムアウト（5 分）で
 # 切れないよう延長し続ける（入出力を切り離す理由などは .chezmoitemplates/lib.sh の ensure_sudo を参照）。
-# 最後に、版が変わったツールの zsh の補完を作り直す（completions）。
+# 最後に、Go が上がっていれば gopls をビルドし直し（gopls-rebuild）、版が変わったツールの zsh の補完を作り直す（completions）。
 [tasks.up]
 description = "mise 本体とツール、Homebrew・App Store のパッケージをまとめて更新する"
 dir = "{{ env.HOME }}"
@@ -27,7 +27,29 @@ trap 'pkill -P "${sudo_keepalive_pid}" 2>/dev/null; kill "${sudo_keepalive_pid}"
 mise self-update --yes
 mise upgrade
 mise bootstrap packages upgrade --yes
+mise run gopls-rebuild
 mise run completions
+"""
+
+# gopls をビルドした Go の版が、この全体の設定の Go（10-tools.toml）と違えば、gopls を入れ直す（理由は 10-tools.toml の Go を参照）。
+# dir をホームにするので、go はプロジェクトの mise.toml の版ではなく全体の設定の版になる。
+# gopls がまだ無いときは何もしない（mise install が Go を先に入れてからビルドする）。
+[tasks.gopls-rebuild]
+description = "Go が上がっていれば gopls をその Go でビルドし直す"
+dir = "{{ env.HOME }}"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+
+gopls=$(mise which gopls 2>/dev/null) || { echo "gopls が入っていません（mise install で入ります）"; exit 0; }
+want=$(go env GOVERSION)
+have=$(go version "$gopls" | awk '{print $NF}')
+if [[ $have == "$want" ]]; then
+  echo "gopls は ${want} でビルドされています"
+  exit 0
+fi
+echo "gopls を ${have} から ${want} でビルドし直します"
+mise install -f go:golang.org/x/tools/gopls@latest
 """
 
 # mise で入れたツールの zsh の補完を $XDG_DATA_HOME/zsh/site-functions に書き出す（.zshrc で fpath に足している）。
