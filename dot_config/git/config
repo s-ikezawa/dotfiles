@@ -10,6 +10,10 @@
 [includeIf "gitdir:~/.local/share/chezmoi/"]
 	path = users/s-ikezawa.config
 
+# 会社（ebisol）のリポジトリ。
+[includeIf "gitdir:~/Projects/github.com/ebisol/"]
+	path = users/ebisol.config
+
 # ---- ghq ----
 # ghq で clone する場所。~/Projects/<ホスト>/<オーナー>/<リポジトリ> に揃える（既定は ~/ghq）。
 [ghq]
