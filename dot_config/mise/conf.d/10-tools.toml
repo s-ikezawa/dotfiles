@@ -69,13 +69,11 @@ ast-grep = "latest"
 # 入れたものやキャッシュの置き場所は .zshenv で XDG に寄せている。
 #
 # gopls は、自分をビルドした Go の版までのコードしか型を調べられない（新しいコードには「もっと新しい Go が要る」という間違いを出す）。
-# ところが Go を上げても gopls の版が変わらなければ、mise は gopls を入れ直さない。そこで Go を入れたら gopls を入れ直す。
-# ビルドに使う Go は、入っている中でいちばん新しい版にする。ホームで古い版を指定して入れたときにも postinstall は動き、
-# その中では、いま入れた Go が PATH の先頭にあり、GOROOT・GOBIN・MISE_TOOL_* もその Go を指している（GOROOT があると、どの go もその版として動く）。
-# そのままだと古い Go でビルドし直してしまうので、環境変数をまっさらにした zsh（.zshenv だけを読む）からホームで入れ直す。
-# そうすると、この全体の設定の Go（いちばん新しい版）でビルドされる
-# アプリの mise.toml の Go を入れたときは、ここの postinstall は動かない
-go = { version = "latest", postinstall = 'cd && env -i HOME="$HOME" zsh -c "mise install -f go:golang.org/x/tools/gopls@latest"' }
+# ところが Go を上げても gopls の版が変わらなければ、mise は gopls を入れ直さない。そこで mise install と mise run up のあとに
+# 40-tasks.toml の gopls-rebuild で、gopls をビルドした Go の版がこの Go と違えば入れ直す。
+# Go の postinstall では入れ直せない。postinstall の間は、mise はまだその Go を入れ終わったと見ないので、
+# 中で mise install した gopls が、要る Go を見つけられずに失敗し、Go も入らなくなる（mise 2026.12.7 で確認）
+go = "latest"
 
 # Go の LSP（gopls）。mise の登録に無いので、go install で入れる（go: バックエンド）
 "go:golang.org/x/tools/gopls" = "latest"
