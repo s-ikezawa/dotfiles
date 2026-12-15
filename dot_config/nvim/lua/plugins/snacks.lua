@@ -136,15 +136,15 @@ require("snacks").setup({
         -- explorer を開いたら見張り、閉じたらやめる（上の explorer_git）
         on_show = explorer_git.start,
         on_close = explorer_git.stop,
-        -- 出すかどうかは「人間が書き換えることがあるか」で決める。
+        -- 基本は全部出し、絶対に見ないものだけを exclude で外す（見ないものの方が少ないため）。
         -- . で始まるファイル（.gitignore・.github など）は、git で管理していて人間が書き換えるので出す（既定は出さない）
         hidden = true,
-        -- .gitignore に書かれたものは、node_modules やビルドの成果物など生成されるものがほとんどなので、既定のまま出さない。
-        -- ただし次のものは .gitignore に書かれていても人間が書き換えるので出す（include は hidden・ignored・exclude より強い）。
-        -- パターンはパスの末尾に当てる。*.local.* は mise.local.toml・.claude/settings.local.json・CLAUDE.local.md など
-        include = { "/.env", "/.env.*", "/.envrc", "*.local", "*.local.*" },
-        -- git では無視されないが、人間は書き換えないもの。hidden = true で出てしまうので外す
-        exclude = { "/.git", "/.DS_Store" },
+        -- .gitignore に書かれたものも出す（既定は出さない）。手で書く設定（config.sh・.env など）や、
+        -- ツールが書き出して人間が読むもの（レビューの結果など）も .gitignore に書かれることが多いため。
+        -- 無視されたものは薄い色で出るので見分けられる
+        ignored = true,
+        -- 絶対に見ないもの。パターンはパスの末尾に当てる（/node_modules は、どの深さの node_modules にも当たる）
+        exclude = { "/.git", "/.DS_Store", "/node_modules" },
       },
       -- たどってきた定義の一覧（上の tagstack）
       tagstack = tagstack,
