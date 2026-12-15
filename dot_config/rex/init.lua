@@ -7,6 +7,8 @@
 -- cmd を使う Rex の既定のショートカット（cmd+t、cmd+d など）はそのまま使える。
 --
 -- キーは shift を押す前の文字で書く（US 配列）。| は shift+\、& は shift+7、$ は shift+4 になる。
+-- Rex はそのときの配列でそのキーが打つ文字で照合するので、配列で記号の位置が違うキーは配列ごとに書く。
+-- 文字で書けないキー（JIS の ¥ など）は [IntlYen] のように US 配列での位置の名前を角かっこで書く。
 -- アクションの一覧: `rex -C <client> actions`、https://www.superlogical.com/rex/docs/reference/mac-actions
 
 -- ---------------------------------------------------------------------------
@@ -47,7 +49,8 @@ end
 -- ペイン
 -- ---------------------------------------------------------------------------
 -- 分割は tmux の % " でなく、線の向きで覚えやすい | - にする。
-bind("shift+\\", "pane.split", { direction = "right" })   -- |
+bind("shift+\\", "pane.split", { direction = "right" })          -- |（US 配列）
+bind("shift+[IntlYen]", "pane.split", { direction = "right" })   -- |（JIS 配列の shift+¥）
 bind("-", "pane.split", { direction = "down" })
 
 bind("left", "pane.focus", { direction = "left" })
