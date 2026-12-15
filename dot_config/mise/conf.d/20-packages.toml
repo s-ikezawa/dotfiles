@@ -69,6 +69,7 @@
 "brew-cask:claude" = { os = "macos" }              # Claude デスクトップ
 "brew-cask:obsidian" = { os = "macos" }
 "brew-cask:slack" = { os = "macos" }
+"brew-cask:cloudflare-warp" = { os = "macos" }   # Cloudflare One Client（旧 WARP）
 "brew-cask:karabiner-elements" = { os = "macos" }
 # 永続セッション付きのターミナルマルチプレクサ（Rex）。macOS 15 以降が必要。
 # formula の rex は別物なので、cask の rex-app を入れる
