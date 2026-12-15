@@ -72,3 +72,14 @@
 # 一度解いたコンフリクトの解き方を覚えて、同じコンフリクトに当てる。
 [rerere]
 	enabled = true
+
+# ---- 認証 ----
+# GitHub への HTTPS の push・pull に、gh のログイン（gh auth login）を使う。gh auth setup-git が書く設定と同じ。
+# gh auth setup-git はこのファイルに直接書き足し、chezmoi の管理とずれるので、ここに書いておく。
+# 空の helper で、ほかの設定（osxkeychain など）の helper を先に消す。gh のパスは Mac によって違うので書かず、PATH から探す。
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
