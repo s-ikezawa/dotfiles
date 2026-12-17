@@ -42,6 +42,9 @@ starship = "latest"
 # AWS の CLI（aws）
 aws-cli = "latest"
 
+# aws ssm start-session で EC2 などに接続するためのプラグイン（session-manager-plugin）。aqua の定義は macOS 専用
+"aqua:aws/session-manager-plugin" = { version = "latest", os = ["macos"] }
+
 # シェルスクリプトの間違い（クォート忘れ・未定義の変数など）を見つける（shellcheck）
 shellcheck = "latest"
 
