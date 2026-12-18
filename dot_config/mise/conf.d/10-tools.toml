@@ -119,3 +119,7 @@ node = "latest"
 # （https://github.com/GoogleChromeLabs/chromium-bidi の README）。mise はこれを「信頼の格下げ」として止める。
 # 版は Chrome の版に合わせてほぼ毎日出て、版ごとに除外を書き換えるのは続かないので、chromium-bidi はどの版でも除外する
 "npm:@mermaid-js/mermaid-cli" = { version = "latest", trust_policy_excludes = ["chromium-bidi"] }
+
+# Backlog の CLI（bee）。課題・プロジェクトなどを端末から扱う。上の Node.js で動く。
+# 初めに `bee auth login` で、Backlog の「個人設定 > API」で発行した API キーを登録する（https://github.com/nulab/bee）
+"npm:@nulab/bee" = "latest"
