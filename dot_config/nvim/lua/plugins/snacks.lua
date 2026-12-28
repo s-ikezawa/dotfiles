@@ -66,6 +66,21 @@ function explorer_git.stop()
   explorer_git.watches = {}
 end
 
+-- 新しいフォルダを丸ごとコミットしても、中のファイルに未追跡の印が残るのを直す。
+-- git は未追跡のフォルダを 1 行（?? scripts/）で返すので、snacks.nvim はフォルダに dir_status を付け、中のファイルにも
+-- その印を出す。ところが読み直すときに status しか消さないので、dir_status が nvim を閉じるまで残る。先に消しておく。
+-- snacks.nvim の修正（https://github.com/folke/snacks.nvim/pull/2934）が入ったら要らなくなる。
+do
+  local git, tree = require("snacks.explorer.git"), require("snacks.explorer.tree")
+  local update = git._update
+  function git._update(cwd, results)
+    tree:walk(tree:find(cwd), function(node)
+      node.dir_status = nil
+    end, { all = true })
+    return update(cwd, results)
+  end
+end
+
 -- たどってきた定義の一覧（<leader>sj）。gd で飛ぶとファイルごと切り替わり、どこから来たかが見えなくなるので、
 -- 飛ぶ前にいた場所を新しい順に並べる。jumplist（Snacks.picker.jumps）は検索や G などの移動や前のセッションの履歴も入って
 -- 多すぎるので、定義へ飛んだときだけ積まれる tagstack（gd・ctrl+] で積まれ、ctrl+t で 1 段戻る）を使う。
